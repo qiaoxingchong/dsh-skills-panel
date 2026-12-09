@@ -974,9 +974,11 @@ async function applyUpdates(home, workspace, slugs, scope) {
     }
   }
   if (changed.length > 0) {
-    // The verdict cache is now stale for what changed; force the next read to say "未检查".
+    // What just landed on disk *is* the upstream head we compared against, so those rows are
+    // "最新" right away — no extra check, no "未检查" in between. The next check re-verifies
+    // against GitHub and flips them back to stale if upstream moved in the meantime.
     const next = { ...statusCache, statuses: { ...statusCache.statuses } }
-    for (const slug of changed) delete next.statuses[slug]
+    for (const slug of changed) next.statuses[slug] = { status: 'fresh', why: '刚更新到上游最新' }
     writeStatusCache(home, next)
   }
   const parts = []
