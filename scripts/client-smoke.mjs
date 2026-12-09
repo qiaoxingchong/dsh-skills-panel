@@ -90,7 +90,7 @@ walk(tree)
 const joined = text.join(' | ')
 const checks = [
   ['tab id', tab.id === 'dsh-skills-panel'],
-  ['tab title', tab.title() === '技能'],
+  ['tab title', tab.title() === '技能库'],
   ['single', tab.single === true],
   ['meta total', joined.includes('61 个')],
   ['meta updates', joined.includes('0 个有新版')],
