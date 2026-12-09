@@ -1,5 +1,7 @@
 # 技能库有三个入口，都只是 slot 注册
 
+> 2026-12 作废：设置页与左侧栏全局面板已移除，只留右栏页签，见 [ADR 0004](0004-one-entry-right-tab.md)。下面保留当时的记录。
+
 技能库要在三个位置出现：右栏页签（已有）、设置页、左侧栏全局面板。三者读同一份 `/dsh-skills-panel/*` 数据，都通过在 `dsh-skills-panel` 插件里注册 slot 实现（`settings.section` + `settings.section.icon`、`main` + `sidebar.panellist`、`betterSidebar.registerTab`），不改 DSH 本体——拔掉插件，三个入口一起消失。
 
 ## Considered Options

@@ -16,16 +16,10 @@ window.__ModuleLoader__.load({
     const TOKEN_URL_CLASSIC = 'https://github.com/settings/tokens/new?scopes=public_repo&description=dsh-skills-panel'
     /** fine-grained 那条要手动点权限，所以只开入口、不预填。 */
     const TOKEN_URL_FINE = 'https://github.com/settings/personal-access-tokens/new'
-    /** 设置左栏：排在「专家」(20) 之后、「桌面控制」(62) 之前。 */
-    const HUB_SETTINGS_ORDER = 25
-    /** 左侧栏页面列表：与插件市场、上下文洞察同一层。 */
-    const HUB_PANEL_ORDER = 45
-
     const GITHUB_PATH =
       'M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8z'
 
     const DICT_ZH = {
-      title: '技能',
       description: '按来源仓库列出本机技能，检查新版并一键更新',
       refresh: '检查更新',
       checking: '检查中…',
@@ -48,27 +42,11 @@ window.__ModuleLoader__.load({
       emptyHint: '把技能放进 ~/.agents/skills 或 ~/.dsh/skills 再点检查。',
       failed: '读取技能列表失败：{error}',
       retry: '重试',
-      done: '{text}',
-      hubTitle: '技能库',
-      hubSubtitle: '按来源仓库列出本机技能，检查上游新版，可一键更新',
-      hubSearch: '搜索技能',
-      hubAllRepos: '全部来源',
-      hubAllStatus: '全部状态',
-      hubColSkill: '技能',
-      hubColName: '中文名',
-      hubColRepo: '来源仓库',
-      hubColStatus: '状态',
-      hubColWhere: '位置',
-      hubColUpdated: '更新时间',
-      hubWhereUser: '用户级',
-      hubOpenLabels: '打开标签文件',
-      hubCount: '共 {total} 个',
-      hubFiltered: '{shown} / {total}',
-      hubNoMatch: '没有匹配的技能',
-      hubNoUpdated: '—',
+      panelTitle: '技能库',
+      openLabels: '打开标签文件',
       tokenOpen: 'GitHub 令牌',
       tokenTitle: 'GitHub 令牌',
-      tokenHint: '写到 ~/.dsh/skills-panel/token（只取第一行），保存后立即生效、不用重启。文件优先于环境变量；留空保存等于清除。',
+      tokenHintShort: '存到 ~/.dsh/skills-panel/token（只取第一行），立即生效；留空保存=清除。',
       tokenPlaceholder: 'ghp_… 或 github_pat_…',
       tokenSave: '保存',
       tokenSaving: '保存中…',
@@ -82,7 +60,6 @@ window.__ModuleLoader__.load({
       tokenRejected: ' · 被 GitHub 拒绝（{status}），换一个再试',
       tokenSaved: '已保存，下一次检查就用新令牌。',
       tokenCleared: '已清除本机 token 文件。',
-      tokenEnvAlso: '环境变量 {name} 里也有一个，但文件优先。',
       tokenGetHint: '还没有令牌？',
       tokenGetLink: '在 GitHub 生成一个',
       tokenGetFine: 'fine-grained 版',
@@ -92,7 +69,6 @@ window.__ModuleLoader__.load({
     }
 
     const DICT_EN = {
-      title: 'Skills',
       description: 'Lists local skills by source repo, checks upstream and updates them',
       refresh: 'Check for updates',
       checking: 'Checking…',
@@ -115,27 +91,11 @@ window.__ModuleLoader__.load({
       emptyHint: 'Put skills under ~/.agents/skills or ~/.dsh/skills, then check again.',
       failed: 'Cannot read the skill list: {error}',
       retry: 'Retry',
-      done: '{text}',
-      hubTitle: 'Skills',
-      hubSubtitle: 'Every local skill by source repo, with an upstream check and one-click update',
-      hubSearch: 'Search skills',
-      hubAllRepos: 'All sources',
-      hubAllStatus: 'All states',
-      hubColSkill: 'Skill',
-      hubColName: '中文名',
-      hubColRepo: 'Source repo',
-      hubColStatus: 'State',
-      hubColWhere: 'Location',
-      hubColUpdated: 'Updated',
-      hubWhereUser: 'user',
-      hubOpenLabels: 'Open label file',
-      hubCount: '{total} skills',
-      hubFiltered: '{shown} / {total}',
-      hubNoMatch: 'No matching skill',
-      hubNoUpdated: '—',
+      panelTitle: 'Skills',
+      openLabels: 'Open label file',
       tokenOpen: 'GitHub token',
       tokenTitle: 'GitHub token',
-      tokenHint: 'Saved to ~/.dsh/skills-panel/token (first line only); effective immediately, no restart. The file wins over the environment; saving an empty field clears it.',
+      tokenHintShort: 'Stored in ~/.dsh/skills-panel/token (first line); effective immediately; an empty save clears it.',
       tokenPlaceholder: 'ghp_… or github_pat_…',
       tokenSave: 'Save',
       tokenSaving: 'Saving…',
@@ -149,7 +109,6 @@ window.__ModuleLoader__.load({
       tokenRejected: ' · rejected by GitHub ({status})',
       tokenSaved: 'Saved. The next check uses the new token.',
       tokenCleared: 'Cleared the local token file.',
-      tokenEnvAlso: 'A token is also set in {name}; the file wins.',
       tokenGetHint: 'No token yet?',
       tokenGetLink: 'Create one on GitHub',
       tokenGetFine: 'fine-grained',
@@ -246,55 +205,21 @@ window.__ModuleLoader__.load({
 .dsp-note{padding:8px 12px 0;color:var(--dsw-alias-label-secondary);font-size:12px}
 .dsp-note-error{color:var(--dsw-alias-state-error-primary)}
 .dsp-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;flex:1 1 auto;padding:24px 16px;color:var(--dsw-alias-label-secondary);text-align:center;font-size:12px}
-/* 技能库：设置页与左侧栏全局页共用的宽视图 */
-.dsh-root{box-sizing:border-box;display:flex;flex-direction:column;gap:12px;height:100%;min-height:0;padding:20px 24px 32px;overflow:hidden;color:var(--dsw-alias-label-primary)}
-.dsh-head{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap}
-.dsh-titles{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:4px}
-.dsh-title{margin:0;font-size:20px;line-height:28px;font-weight:600;letter-spacing:-.2px}
-.dsh-sub{margin:0;font-size:13px;line-height:18px;color:var(--dsw-alias-label-tertiary)}
-.dsh-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.dsh-filters{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.dsh-input,.dsh-select{box-sizing:border-box;height:30px;padding:0 10px;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary);font:inherit;font-size:13px}
-.dsh-input{flex:1 1 220px;min-width:160px}
-.dsh-meta{margin-left:auto;font-size:12px;color:var(--dsw-alias-label-tertiary);white-space:nowrap}
-/* The list is the scroller, not the page: the head, the filters and the footer stay put
-   while rows scroll under the sticky header. */
-.dsh-card{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;border:1px solid var(--dsw-alias-border-l1);border-radius:12px;background:var(--dsw-alias-bg-layer-2)}
-.dsh-table{width:100%;border-collapse:collapse;font-size:13px}
-.dsh-th{position:sticky;top:0;z-index:1;background:var(--dsw-alias-bg-layer-3,var(--dsw-alias-bg-layer-2));text-align:left;font-weight:500;font-size:12px;color:var(--dsw-alias-label-secondary);padding:9px 12px;border-bottom:1px solid var(--dsw-alias-border-l1);white-space:nowrap}
-.dsh-td{padding:9px 12px;border-bottom:1px solid var(--dsw-alias-border-l1);vertical-align:top}
-.dsh-tr:last-child .dsh-td{border-bottom:0}
-.dsh-tr:hover .dsh-td{background:var(--dsw-alias-interactive-bg-hover,var(--dsw-alias-bg-layer-3))}
-.dsh-skill{display:flex;flex-direction:column;gap:2px;min-width:0}
-.dsh-slug{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;color:var(--dsw-alias-label-primary)}
-.dsh-desc{font-size:12px;line-height:16px;color:var(--dsw-alias-label-tertiary);overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.dsh-zh{font-size:13px;color:var(--dsw-alias-label-primary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:210px}
-.dsh-repo{display:inline-flex;align-items:center;gap:6px;color:var(--dsw-alias-label-secondary);text-decoration:none;font-size:12px}
-.dsh-repo:hover{color:var(--dsw-alias-label-primary)}
-.dsh-state{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--dsw-alias-label-secondary);white-space:nowrap}
-.dsh-state-stale{color:var(--dsw-alias-state-warn-primary)}
-.dsh-state-fresh{color:var(--dsw-alias-state-success-primary)}
-.dsh-btn{height:30px;padding:0 12px;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;background:transparent;color:var(--dsw-alias-label-primary);font:inherit;font-size:13px;cursor:pointer}
-.dsh-btn:hover{background:var(--dsw-alias-bg-layer-3,var(--dsw-alias-bg-layer-2))}
-.dsh-btn:disabled{opacity:.55;cursor:default}
-.dsh-btn-primary{border-color:var(--dsw-alias-link,var(--dsw-alias-brand-primary));color:var(--dsw-alias-link,var(--dsw-alias-brand-primary))}
-.dsh-empty{display:flex;flex-direction:column;align-items:center;gap:6px;padding:36px 16px;color:var(--dsw-alias-label-secondary);font-size:13px;text-align:center}
-.dsh-note{padding:10px 12px;font-size:12px;color:var(--dsw-alias-label-secondary)}
-.dsh-note-error{color:var(--dsw-alias-state-error-primary)}
-.dsh-token{display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid var(--dsw-alias-border-l1);border-radius:12px;background:var(--dsw-alias-bg-layer-2)}
-.dsh-token-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:13px;font-weight:600}
-.dsh-token-state{font-weight:400;font-size:12px;color:var(--dsw-alias-label-secondary)}
-.dsh-token-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.dsh-token-row .dsh-input{flex:1 1 260px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
-.dsh-token-hint{font-size:12px;line-height:17px;color:var(--dsw-alias-label-tertiary)}
-.dsh-token-more{font-size:12px;color:var(--dsw-alias-label-tertiary)}
-.dsh-token-more a{color:var(--dsw-alias-link,var(--dsw-alias-brand-primary));text-decoration:none}
-.dsh-token-more a:hover{text-decoration:underline}
-.dsh-token-msg{font-size:12px;color:var(--dsw-alias-state-success-primary)}
-.dsh-token-msg-warn{color:var(--dsw-alias-state-warn-primary)}
-.dsh-foot{flex:none;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--dsw-alias-label-tertiary)}
-.dsh-link{color:var(--dsw-alias-link,var(--dsw-alias-label-secondary));text-decoration:none}
-.dsh-link:hover{text-decoration:underline}
+.dsp-foot{flex:0 0 auto;display:flex;align-items:center;gap:12px;padding:8px 12px;border-top:1px solid var(--dsw-alias-border-l1)}
+.dsp-link{border:0;background:transparent;padding:0;color:var(--dsw-alias-link,var(--dsw-alias-state-business-primary,#4d93f8));font:inherit;font-size:12px;cursor:pointer}
+.dsp-link:hover{text-decoration:underline}
+.dsp-link[aria-expanded="true"]{color:var(--dsw-alias-label-secondary)}
+.dsp-token{flex:0 0 auto;display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-top:1px solid var(--dsw-alias-border-l1)}
+.dsp-token-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:12px;font-weight:600}
+.dsp-token-state{font-weight:400;color:var(--dsw-alias-label-secondary)}
+.dsp-token-input{box-sizing:border-box;width:100%;height:28px;padding:0 8px;border:1px solid var(--dsw-alias-border-l1);border-radius:6px;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);font:inherit;font-size:12px}
+.dsp-token-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dsp-token-hint{font-size:11px;line-height:16px;color:var(--dsw-alias-label-tertiary)}
+.dsp-token-more{font-size:11px;color:var(--dsw-alias-label-tertiary)}
+.dsp-token-link{color:var(--dsw-alias-link,var(--dsw-alias-label-secondary));text-decoration:none}
+.dsp-token-link:hover{text-decoration:underline}
+.dsp-token-msg{font-size:11px;color:var(--dsw-alias-state-success-primary)}
+.dsp-token-msg-warn{color:var(--dsw-alias-state-warn-primary)}
 `
 
     /* ── host calls ─────────────────────────────────────────────────── */
@@ -305,7 +230,7 @@ window.__ModuleLoader__.load({
     }
 
     // A request carries the workspace path, and optionally a scan scope ('all' = every
-    // registered workspace, which is what the settings page and the global page ask for).
+    // registered workspace; the tab never asks for it, the host keeps it for scripts).
     const withWorkspace = (path, workspace, scope) => {
       const params = []
       if (workspace !== '') params.push(`workspace=${encodeURIComponent(workspace)}`)
@@ -428,6 +353,12 @@ window.__ModuleLoader__.load({
       const [confirming, setConfirming] = useState(false)
       const [note, setNote] = useState('')
       const [expanded, setExpanded] = useState([])
+      const [tokenOpen, setTokenOpen] = useState(false)
+      const [tokenInfo, setTokenInfo] = useState(null)
+      const [tokenDraft, setTokenDraft] = useState('')
+      const [tokenBusy, setTokenBusy] = useState(false)
+      const [tokenMsg, setTokenMsg] = useState('')
+      const [tokenMsgWarn, setTokenMsgWarn] = useState(false)
       const autoChecked = useRef(false)
       const alive = useRef(true)
 
@@ -491,6 +422,76 @@ window.__ModuleLoader__.load({
           }
         },
         [workspace],
+      )
+
+      // Two maintenance doors that used to sit on the wide page, which is gone: the label table in
+      // a text editor, and the GitHub token the check spends. The token is only read when the
+      // field is opened — opening the tab must never spend a GitHub request on its own.
+      const openLabels = useCallback(async () => {
+        setError('')
+        try {
+          await post('/open', workspace, { target: 'labels' })
+        } catch (failure) {
+          if (alive.current) setError(String(failure?.message ?? failure))
+        }
+      }, [workspace])
+
+      const loadToken = useCallback(async () => {
+        try {
+          const answer = await readJson(
+            await fetch(`${BASE}/info`, { cache: 'no-store', credentials: 'same-origin' }),
+          )
+          if (!alive.current) return
+          setTokenInfo(answer)
+          // An older host answers /info without the feature list: the write route is not there yet,
+          // so say so before someone pastes a token that cannot be saved.
+          if (!(Array.isArray(answer.features) ? answer.features : []).includes('token')) {
+            setTokenMsg(t('tokenHostStale', { version: answer.version || '—' }))
+            setTokenMsgWarn(true)
+          }
+        } catch (failure) {
+          if (!alive.current) return
+          setTokenInfo({ tokenSource: 'none', envToken: '', hasTokenFile: false, rate: { limit: 0, remaining: 0, status: 0 } })
+          setTokenMsg(String(failure?.message ?? failure))
+          setTokenMsgWarn(true)
+        }
+      }, [t])
+
+      const toggleToken = useCallback(() => {
+        if (tokenOpen) {
+          setTokenOpen(false)
+          return
+        }
+        setTokenOpen(true)
+        setTokenMsg('')
+        setTokenMsgWarn(false)
+        void loadToken()
+      }, [loadToken, tokenOpen])
+
+      const writeToken = useCallback(
+        async (value) => {
+          setTokenBusy(true)
+          setTokenMsg('')
+          setTokenMsgWarn(false)
+          try {
+            const answer = await post('/token', '', { token: value })
+            if (!alive.current) return
+            setTokenInfo(answer)
+            setTokenDraft('')
+            setTokenMsg(value === '' ? t('tokenCleared') : t('tokenSaved'))
+            const status = typeof answer.rate?.status === 'number' ? answer.rate.status : 0
+            setTokenMsgWarn(status >= 400)
+          } catch (failure) {
+            if (!alive.current) return
+            const raw = String(failure?.message ?? failure)
+            const stale = raw === '404' || raw === '405' || raw === 'empty'
+            setTokenMsg(stale ? t('tokenHostStale', { version: tokenInfo?.version || '—' }) : raw)
+            setTokenMsgWarn(true)
+          } finally {
+            if (alive.current) setTokenBusy(false)
+          }
+        },
+        [t, tokenInfo],
       )
 
       useEffect(() => {
@@ -662,6 +663,114 @@ window.__ModuleLoader__.load({
         }
       }
 
+      const tokenStateText = () => {
+        const info = tokenInfo
+        if (info === null) return t('tokenLoading')
+        const rate = info.rate ?? {}
+        const status = typeof rate.status === 'number' ? rate.status : 0
+        const source =
+          info.tokenSource === 'file'
+            ? t('tokenFile')
+            : info.tokenSource === 'env'
+              ? t('tokenEnv', { name: info.envToken || 'GITHUB_TOKEN' })
+              : t('tokenNone')
+        const tail =
+          status >= 400
+            ? t('tokenRejected', { status: String(status) })
+            : t('tokenRemaining', { remaining: String(rate.remaining ?? 0), limit: String(rate.limit ?? 0) })
+        return source + tail
+      }
+
+      const tokenHostStale =
+        tokenInfo !== null && !(Array.isArray(tokenInfo.features) ? tokenInfo.features : []).includes('token')
+
+      const tokenBlock = tokenOpen
+        ? h(
+            'div',
+            { className: 'dsp-token', key: 'token' },
+            h(
+              'div',
+              { className: 'dsp-token-head' },
+              h('span', null, t('tokenTitle')),
+              h('span', { className: 'dsp-token-state' }, tokenStateText()),
+            ),
+            h('input', {
+              className: 'dsp-token-input',
+              type: 'password',
+              value: tokenDraft,
+              placeholder: t('tokenPlaceholder'),
+              'aria-label': t('tokenTitle'),
+              autoComplete: 'off',
+              spellCheck: false,
+              onChange: (event) => {
+                setTokenDraft(event.target.value)
+              },
+              onKeyDown: (event) => {
+                if (event.key !== 'Enter' || tokenBusy) return
+                event.preventDefault()
+                void writeToken(tokenDraft.trim())
+              },
+            }),
+            h(
+              'div',
+              { className: 'dsp-token-row' },
+              h(
+                'button',
+                {
+                  type: 'button',
+                  className: 'dsp-primary',
+                  disabled: tokenBusy || tokenHostStale,
+                  onClick: () => {
+                    void writeToken(tokenDraft.trim())
+                  },
+                },
+                tokenBusy ? t('tokenSaving') : t('tokenSave'),
+              ),
+              h(
+                'button',
+                {
+                  type: 'button',
+                  className: 'dsp-ghost',
+                  disabled: tokenBusy || tokenHostStale || tokenInfo === null || tokenInfo.tokenSource !== 'file',
+                  onClick: () => {
+                    void writeToken('')
+                  },
+                },
+                t('tokenClear'),
+              ),
+              h(
+                'button',
+                {
+                  type: 'button',
+                  className: 'dsp-ghost',
+                  onClick: () => {
+                    setTokenOpen(false)
+                  },
+                },
+                t('tokenClose'),
+              ),
+            ),
+            h(
+              'div',
+              { className: 'dsp-token-more' },
+              h('span', null, `${t('tokenGetHint')} `),
+              h(
+                'a',
+                { className: 'dsp-token-link', href: TOKEN_URL_CLASSIC, target: '_blank', rel: 'noreferrer', title: t('tokenGetTitle') },
+                t('tokenGetLink'),
+              ),
+              h('span', null, ' · '),
+              h(
+                'a',
+                { className: 'dsp-token-link', href: TOKEN_URL_FINE, target: '_blank', rel: 'noreferrer', title: t('tokenGetFineTitle') },
+                t('tokenGetFine'),
+              ),
+            ),
+            h('div', { className: 'dsp-token-hint' }, t('tokenHintShort')),
+            tokenMsg === '' ? null : h('div', { className: `dsp-token-msg${tokenMsgWarn ? ' dsp-token-msg-warn' : ''}` }, tokenMsg),
+          )
+        : null
+
       return h(
         'div',
         { className: 'dsp-root' },
@@ -720,622 +829,23 @@ window.__ModuleLoader__.load({
                 : null,
             )
           : null,
-      )
-    }
-
-    /* ── 技能库：设置页与左侧栏全局页共用的宽视图 ─────────────────────── */
-
-    function flattenOf(data) {
-      const groups = data !== null && Array.isArray(data.groups) ? data.groups : []
-      const rows = []
-      for (const group of groups) {
-        const items = Array.isArray(group.items) ? group.items : []
-        for (const item of items) {
-          rows.push({
-            slug: typeof item.slug === 'string' ? item.slug : '',
-            summary: typeof item.summary === 'string' ? item.summary : '',
-            status: typeof item.status === 'string' ? item.status : 'unknown',
-            zh: typeof item.zh === 'object' && item.zh !== null ? item.zh : undefined,
-            location: typeof item.location === 'string' ? item.location : '',
-            locationKind: typeof item.locationKind === 'string' ? item.locationKind : 'user',
-            updatedAt: typeof item.updatedAt === 'string' ? item.updatedAt : '',
-            repoLabel: typeof group.repoUrl === 'string' && group.repoUrl !== '' ? group.label : '',
-            repoUrl: typeof group.repoUrl === 'string' ? group.repoUrl : '',
-            groupKey: typeof group.key === 'string' ? group.key : '',
-          })
-        }
-      }
-      return rows
-    }
-
-    function HubPage(props) {
-      const t = props.t
-      const workspace = workspaceOf(props.scope)
-      const [data, setData] = useState(null)
-      const [phase, setPhase] = useState('loading')
-      const [error, setError] = useState('')
-      const [checking, setChecking] = useState(false)
-      const [updating, setUpdating] = useState(false)
-      const [confirming, setConfirming] = useState(false)
-      const [note, setNote] = useState('')
-      const [tokenOpen, setTokenOpen] = useState(false)
-      const [tokenInfo, setTokenInfo] = useState(null)
-      const [tokenDraft, setTokenDraft] = useState('')
-      const [tokenBusy, setTokenBusy] = useState(false)
-      const [tokenMsg, setTokenMsg] = useState('')
-      const [tokenMsgWarn, setTokenMsgWarn] = useState(false)
-      const [query, setQuery] = useState('')
-      const [repo, setRepo] = useState('')
-      const [state, setState] = useState('')
-      const [room, setRoom] = useState(0)
-      const alive = useRef(true)
-      const rootRef = useRef(null)
-
-      useEffect(() => {
-        alive.current = true
-        return () => {
-          alive.current = false
-        }
-      }, [])
-
-      // How much of the page is actually on screen. The host mounts this view in two very
-      // different boxes: the settings panel hands down a definite height (`height:100%` means
-      // something there), while the left panel page drops the view into an auto-height wrapper
-      // where `height:100%` silently means "as tall as the content" — the table then ran past
-      // the window edge with nothing to scroll. Measuring the clipping box we live in makes both
-      // ends the same: the page stops at the visible edge and the card, not the page, scrolls.
-      useEffect(() => {
-        const el = rootRef.current
-        if (el === null || typeof ResizeObserver === 'undefined' || typeof window === 'undefined') return undefined
-        const fit = () => {
-          const rect = el.getBoundingClientRect()
-          let node = el.parentElement
-          while (node !== null) {
-            const style = window.getComputedStyle(node)
-            if (style.overflowY !== 'visible' || style.overflowX !== 'visible') break
-            node = node.parentElement
-          }
-          const edge =
-            node === null
-              ? window.innerHeight
-              : node.getBoundingClientRect().bottom - (Number.parseFloat(window.getComputedStyle(node).paddingBottom) || 0)
-          const next = Math.floor(edge - rect.top)
-          if (next < 160) return
-          setRoom((old) => (Math.abs(old - next) <= 2 ? old : next))
-        }
-        fit()
-        const observer = new ResizeObserver(fit)
-        observer.observe(el)
-        if (el.parentElement !== null) observer.observe(el.parentElement)
-        window.addEventListener('resize', fit)
-        return () => {
-          observer.disconnect()
-          window.removeEventListener('resize', fit)
-        }
-      }, [])
-
-      // The page opens on the cached verdict; checking upstream stays an explicit click so
-      // opening settings never spends the GitHub quota.
-      const load = useCallback(async () => {
-        setPhase('loading')
-        setError('')
-        try {
-          const answer = await getState(workspace, 'all')
-          if (!alive.current) return
-          setData(answer)
-          setPhase('ready')
-        } catch (failure) {
-          if (!alive.current) return
-          setError(String(failure?.message ?? failure))
-          setPhase('error')
-        }
-      }, [workspace])
-
-      // The quota is only asked for when the token field is opened: opening the page must never
-      // spend a GitHub request on its own.
-      const loadToken = useCallback(async () => {
-        try {
-          const answer = await readJson(
-            await fetch(`${BASE}/info`, { cache: 'no-store', credentials: 'same-origin' }),
-          )
-          if (!alive.current) return
-          setTokenInfo(answer)
-          // An older host answers /info without the feature list: the write route is not there yet,
-          // so say so before someone pastes a token that cannot be saved.
-          const features = Array.isArray(answer.features) ? answer.features : []
-          if (!features.includes('token')) {
-            setTokenMsg(t('tokenHostStale', { version: answer.version || '—' }))
-            setTokenMsgWarn(true)
-          }
-        } catch (failure) {
-          if (!alive.current) return
-          setTokenInfo({ tokenSource: 'none', envToken: '', hasTokenFile: false, rate: { limit: 0, remaining: 0, status: 0 } })
-          setTokenMsg(String(failure?.message ?? failure))
-          setTokenMsgWarn(true)
-        }
-      }, [t])
-
-      const openToken = useCallback(() => {
-        setTokenOpen(true)
-        setTokenMsg('')
-        setTokenMsgWarn(false)
-        void loadToken()
-      }, [loadToken])
-
-      const writeToken = useCallback(
-        async (value) => {
-          setTokenBusy(true)
-          setTokenMsg('')
-          setTokenMsgWarn(false)
-          try {
-            const answer = await post('/token', '', { token: value })
-            if (!alive.current) return
-            setTokenInfo(answer)
-            setTokenDraft('')
-            setTokenMsg(value === '' ? t('tokenCleared') : t('tokenSaved'))
-            const status = typeof answer.rate?.status === 'number' ? answer.rate.status : 0
-            setTokenMsgWarn(status >= 400)
-          } catch (failure) {
-            if (!alive.current) return
-            const raw = String(failure?.message ?? failure)
-            const stale = raw === '404' || raw === '405' || raw === 'empty'
-            setTokenMsg(stale ? t('tokenHostStale', { version: tokenInfo?.version || '—' }) : raw)
-            setTokenMsgWarn(true)
-          } finally {
-            if (alive.current) setTokenBusy(false)
-          }
-        },
-        [t, tokenInfo],
-      )
-
-      const check = useCallback(async () => {
-        setChecking(true)
-        setError('')
-        setNote('')
-        try {
-          const answer = await post('/check', workspace, {}, 'all')
-          if (!alive.current) return
-          setData(answer)
-          setPhase('ready')
-          if (typeof answer.note === 'string' && answer.note !== '') setNote(answer.note)
-        } catch (failure) {
-          if (!alive.current) return
-          setError(String(failure?.message ?? failure))
-        } finally {
-          if (alive.current) setChecking(false)
-        }
-      }, [workspace])
-
-      const update = useCallback(
-        async (slugs) => {
-          setUpdating(true)
-          setConfirming(false)
-          setError('')
-          setNote('')
-          try {
-            const outcome = await post('/update', workspace, { slugs: slugs ?? [] }, 'all')
-            if (!alive.current) return
-            if (outcome.state !== undefined) setData(outcome.state)
-            setNote(typeof outcome.text === 'string' ? outcome.text : '')
-            setPhase('ready')
-          } catch (failure) {
-            if (!alive.current) return
-            setError(String(failure?.message ?? failure))
-          } finally {
-            if (alive.current) setUpdating(false)
-          }
-        },
-        [workspace],
-      )
-
-      const openPath = useCallback(async (target) => {
-        try {
-          await post('/open', workspace, { target })
-        } catch (failure) {
-          setError(String(failure?.message ?? failure))
-        }
-      }, [workspace])
-
-      useEffect(() => {
-        void load()
-      }, [load])
-
-      const rows = useMemo(() => flattenOf(data), [data])
-      const total = data !== null && typeof data.total === 'number' ? data.total : rows.length
-      const updates = data !== null && typeof data.updates === 'number' ? data.updates : 0
-      const checkedAt = data === null ? '' : clockOf(data.checkedAt)
-      const repos = useMemo(() => {
-        const seen = new Map()
-        for (const row of rows) {
-          if (row.repoLabel === '') continue
-          seen.set(row.repoLabel, (seen.get(row.repoLabel) ?? 0) + 1)
-        }
-        return [...seen.entries()].sort((left, right) => right[1] - left[1])
-      }, [rows])
-
-      const needle = query.trim().toLowerCase()
-      const shown = rows.filter((row) => {
-        if (repo !== '' && row.repoLabel !== repo) return false
-        if (state !== '' && row.status !== state) return false
-        if (needle === '') return true
-        const haystack = [row.slug, row.zh?.name ?? '', row.zh?.description ?? '', row.summary, row.repoLabel]
-          .join(' ')
-          .toLowerCase()
-        return haystack.includes(needle)
-      })
-
-      const meta = [
-        t('hubCount', { total: String(total) }),
-        t('metaUpdates', { updates: String(updates) }),
-        checkedAt === '' ? t('metaUnchecked') : t('metaChecked', { at: checkedAt }),
-      ].join(' · ')
-
-      const column = (key, text) => h('th', { className: 'dsh-th', key }, text)
-
-      const header = h(
-        'div',
-        { className: 'dsh-head' },
+        tokenBlock,
         h(
           'div',
-          { className: 'dsh-titles' },
-          h('h1', { className: 'dsh-title' }, t('hubTitle')),
-          h('p', { className: 'dsh-sub' }, t('hubSubtitle')),
-        ),
-        h(
-          'div',
-          { className: 'dsh-actions' },
+          { className: 'dsp-foot', key: 'foot' },
+          h('button', { type: 'button', className: 'dsp-link', onClick: () => void openLabels() }, t('openLabels')),
           h(
             'button',
             {
               type: 'button',
-              className: 'dsh-btn',
-              disabled: checking || updating,
+              className: 'dsp-link',
+              'aria-expanded': tokenOpen ? 'true' : 'false',
               onClick: () => {
-                void check()
-              },
-            },
-            checking ? t('checking') : t('refresh'),
-          ),
-          h(
-            'button',
-            {
-              type: 'button',
-              className: 'dsh-btn',
-              'aria-expanded': tokenOpen,
-              onClick: () => {
-                if (tokenOpen) setTokenOpen(false)
-                else openToken()
+                toggleToken()
               },
             },
             t('tokenOpen'),
           ),
-          updates > 0 || updating
-            ? confirming
-              ? h(
-                  'button',
-                  {
-                    type: 'button',
-                    className: 'dsh-btn dsh-btn-primary',
-                    disabled: updating,
-                    onClick: () => {
-                      void update([])
-                    },
-                  },
-                  t('confirmAll', { count: String(updates) }),
-                )
-              : h(
-                  'button',
-                  {
-                    type: 'button',
-                    className: 'dsh-btn dsh-btn-primary',
-                    disabled: updating || checking,
-                    onClick: () => {
-                      setConfirming(true)
-                    },
-                  },
-                  updating ? t('updating') : t('updateAll'),
-                )
-            : null,
-          confirming
-            ? h(
-                'button',
-                {
-                  type: 'button',
-                  className: 'dsh-btn',
-                  onClick: () => {
-                    setConfirming(false)
-                  },
-                },
-                t('cancel'),
-              )
-            : null,
-        ),
-      )
-
-      const filters = h(
-        'div',
-        { className: 'dsh-filters' },
-        h('input', {
-          className: 'dsh-input',
-          type: 'search',
-          value: query,
-          placeholder: t('hubSearch'),
-          'aria-label': t('hubSearch'),
-          onChange: (event) => {
-            setQuery(event.target.value)
-          },
-        }),
-        h(
-          'select',
-          {
-            className: 'dsh-select',
-            value: repo,
-            'aria-label': t('hubAllRepos'),
-            onChange: (event) => {
-              setRepo(event.target.value)
-            },
-          },
-          h('option', { value: '' }, t('hubAllRepos')),
-          ...repos.map(([label, count]) => h('option', { value: label, key: label }, `${label} · ${count}`)),
-        ),
-        h(
-          'select',
-          {
-            className: 'dsh-select',
-            value: state,
-            'aria-label': t('hubAllStatus'),
-            onChange: (event) => {
-              setState(event.target.value)
-            },
-          },
-          h('option', { value: '' }, t('hubAllStatus')),
-          h('option', { value: 'stale' }, t('statusStale')),
-          h('option', { value: 'fresh' }, t('statusFresh')),
-          h('option', { value: 'unknown' }, t('statusUnknown')),
-          h('option', { value: 'local' }, t('statusLocal')),
-        ),
-        h('span', { className: 'dsh-meta' }, meta),
-      )
-
-      const tokenStateText = () => {
-        const info = tokenInfo
-        if (info === null) return t('tokenLoading')
-        const rate = info.rate ?? {}
-        const status = typeof rate.status === 'number' ? rate.status : 0
-        const source =
-          info.tokenSource === 'file'
-            ? t('tokenFile')
-            : info.tokenSource === 'env'
-              ? t('tokenEnv', { name: info.envToken || 'GITHUB_TOKEN' })
-              : t('tokenNone')
-        const tail =
-          status >= 400
-            ? t('tokenRejected', { status: String(status) })
-            : t('tokenRemaining', { remaining: String(rate.remaining ?? 0), limit: String(rate.limit ?? 0) })
-        return source + tail
-      }
-
-      const tokenHostStale =
-        tokenInfo !== null && !(Array.isArray(tokenInfo.features) ? tokenInfo.features : []).includes('token')
-
-      const tokenPanel = tokenOpen
-        ? h(
-            'div',
-            { className: 'dsh-token', key: 'token' },
-            h(
-              'div',
-              { className: 'dsh-token-head' },
-              t('tokenTitle'),
-              h('span', { className: 'dsh-token-state' }, tokenStateText()),
-            ),
-            h(
-              'div',
-              { className: 'dsh-token-row' },
-              h('input', {
-                className: 'dsh-input',
-                type: 'password',
-                value: tokenDraft,
-                placeholder: t('tokenPlaceholder'),
-                'aria-label': t('tokenTitle'),
-                autoComplete: 'off',
-                spellCheck: false,
-                onChange: (event) => {
-                  setTokenDraft(event.target.value)
-                },
-                onKeyDown: (event) => {
-                  if (event.key !== 'Enter' || tokenBusy) return
-                  event.preventDefault()
-                  void writeToken(tokenDraft.trim())
-                },
-              }),
-              h(
-                'button',
-                {
-                  type: 'button',
-                  className: 'dsh-btn dsh-btn-primary',
-                  disabled: tokenBusy || tokenHostStale,
-                  onClick: () => {
-                    void writeToken(tokenDraft.trim())
-                  },
-                },
-                tokenBusy ? t('tokenSaving') : t('tokenSave'),
-              ),
-              h(
-                'button',
-                {
-                  type: 'button',
-                  className: 'dsh-btn',
-                  disabled: tokenBusy || tokenHostStale || tokenInfo === null || tokenInfo.tokenSource !== 'file',
-                  onClick: () => {
-                    void writeToken('')
-                  },
-                },
-                t('tokenClear'),
-              ),
-              h(
-                'button',
-                {
-                  type: 'button',
-                  className: 'dsh-btn',
-                  onClick: () => {
-                    setTokenOpen(false)
-                  },
-                },
-                t('tokenClose'),
-              ),
-            ),
-            h(
-              'div',
-              { className: 'dsh-token-more' },
-              h('span', null, `${t('tokenGetHint')} `),
-              h(
-                'a',
-                {
-                  className: 'dsh-token-link',
-                  href: TOKEN_URL_CLASSIC,
-                  target: '_blank',
-                  rel: 'noreferrer',
-                  title: t('tokenGetTitle'),
-                },
-                t('tokenGetLink'),
-              ),
-              h('span', null, ' · '),
-              h(
-                'a',
-                {
-                  className: 'dsh-token-link',
-                  href: TOKEN_URL_FINE,
-                  target: '_blank',
-                  rel: 'noreferrer',
-                  title: t('tokenGetFineTitle'),
-                },
-                t('tokenGetFine'),
-              ),
-            ),
-            h('div', { className: 'dsh-token-hint' }, t('tokenHint')),
-            tokenInfo !== null && tokenInfo.tokenSource === 'file' && (tokenInfo.envToken ?? '') !== ''
-              ? h('div', { className: 'dsh-token-hint' }, t('tokenEnvAlso', { name: tokenInfo.envToken }))
-              : null,
-            tokenMsg === ''
-              ? null
-              : h('div', { className: `dsh-token-msg${tokenMsgWarn ? ' dsh-token-msg-warn' : ''}` }, tokenMsg),
-          )
-        : null
-
-      const bodyOf = () => {
-        if (phase === 'loading' && data === null) return h('div', { className: 'dsh-empty' }, t('checking'))
-        if (phase === 'error' && data === null) {
-          return h(
-            'div',
-            { className: 'dsh-empty' },
-            h('span', null, t('failed', { error })),
-            h('button', { type: 'button', className: 'dsh-btn', onClick: () => void load() }, t('retry')),
-          )
-        }
-        if (total === 0) {
-          return h('div', { className: 'dsh-empty' }, h('span', null, t('empty')), h('span', null, t('emptyHint')))
-        }
-        if (shown.length === 0) return h('div', { className: 'dsh-empty' }, t('hubNoMatch'))
-        return h(
-          'table',
-          { className: 'dsh-table' },
-          h(
-            'thead',
-            null,
-            h(
-              'tr',
-              null,
-              column('skill', t('hubColSkill')),
-              column('name', t('hubColName')),
-              column('repo', t('hubColRepo')),
-              column('state', t('hubColStatus')),
-              column('where', t('hubColWhere')),
-              column('updated', t('hubColUpdated')),
-            ),
-          ),
-          h(
-            'tbody',
-            null,
-            ...shown.map((row) => {
-              const statusClass =
-                row.status === 'stale' ? ' dsh-state-stale' : row.status === 'fresh' ? ' dsh-state-fresh' : ''
-              const title = row.zh?.description || row.summary || row.slug
-              const where =
-                row.locationKind === 'workspace' && row.location !== ''
-                  ? row.location
-                  : t('hubWhereUser')
-              return h(
-                'tr',
-                { className: 'dsh-tr', key: `${row.groupKey}:${row.slug}` },
-                h(
-                  'td',
-                  { className: 'dsh-td' },
-                  h(
-                    'div',
-                    { className: 'dsh-skill' },
-                    h('span', { className: 'dsh-slug', title }, row.slug),
-                    (title === row.slug ? null : h('span', { className: 'dsh-desc', title }, title)),
-                  ),
-                ),
-                h('td', { className: 'dsh-td' }, h('span', { className: 'dsh-zh', title: row.zh?.description ?? '' }, row.zh?.name ?? '')),
-                h(
-                  'td',
-                  { className: 'dsh-td' },
-                  row.repoUrl === ''
-                    ? h('span', { className: 'dsh-state' }, t('groupLocal'))
-                    : h(
-                        'a',
-                        { className: 'dsh-repo', href: row.repoUrl, target: '_blank', rel: 'noreferrer', title: t('openRepo') },
-                        GithubMark(12),
-                        row.repoLabel,
-                      ),
-                ),
-                h(
-                  'td',
-                  { className: 'dsh-td' },
-                  h(
-                    'span',
-                    { className: `dsh-state${statusClass}` },
-                    t(statusKeyOf(row.status)),
-                    row.status === 'stale'
-                      ? h(
-                          'button',
-                          {
-                            type: 'button',
-                            className: 'dsh-btn',
-                            style: { marginLeft: '8px', height: '24px', padding: '0 8px', fontSize: '12px' },
-                            disabled: updating,
-                            onClick: () => {
-                              void update([row.slug])
-                            },
-                          },
-                          updating ? t('updating') : t('update'),
-                        )
-                      : null,
-                  ),
-                ),
-                h('td', { className: 'dsh-td' }, h('span', { className: 'dsh-state' }, where)),
-                h('td', { className: 'dsh-td' }, h('span', { className: 'dsh-state' }, row.updatedAt === '' ? t('hubNoUpdated') : row.updatedAt)),
-              )
-            }),
-          ),
-        )
-      }
-
-      return h(
-        'div',
-        { className: 'dsh-root', ref: rootRef, style: room === 0 ? undefined : { height: `${room}px` } },
-        h('style', null, CSS),
-        header,
-        filters,
-        tokenPanel,
-        error === '' ? null : h('div', { className: 'dsh-note dsh-note-error' }, error),
-        note === '' ? null : h('div', { className: 'dsh-note' }, note),
-        h('div', { className: 'dsh-card' }, bodyOf()),
-        h(
-          'div',
-          { className: 'dsh-foot' },
-          h('button', { type: 'button', className: 'dsh-link dsh-btn', onClick: () => void openPath('labels') }, t('hubOpenLabels')),
         ),
       )
     }
@@ -1345,70 +855,14 @@ window.__ModuleLoader__.load({
     reportClient(false, 'factory')
 
     return {
-      inject: ['betterSidebar', 'slots'],
+      inject: ['betterSidebar'],
       apply(ctx) {
         const { t, dispose } = createTranslate(ctx)
         ctx.effect(() => dispose, `${PACKAGE}: locale`)
 
-        const slots = ctx.slots
-        const hasSlots = slots !== undefined && slots !== null && typeof slots.register === 'function'
-
-        // 技能库的另外两个入口都只是 slot 注册，不改 DSH 本体：拔掉插件，入口就消失。
-        function registerSettingsSection() {
-          if (!hasSlots || typeof slots.inject !== 'function') return
-          try {
-            ctx.effect(
-              () =>
-                slots.inject('settings.section', () =>
-                  slots.register(
-                    { name: 'settings.section', id: PACKAGE, order: HUB_SETTINGS_ORDER, label: () => t('hubTitle') },
-                    () => h(HubPage, { t, view: 'settings' }),
-                  ),
-                ),
-              `${PACKAGE}: settings section`,
-            )
-            // 左栏那一行的小图标：和页面同一个 id，宿主按 id 配对。
-            ctx.effect(
-              () =>
-                slots.inject('settings.section.icon', () =>
-                  slots.register({ name: 'settings.section.icon', id: PACKAGE, order: HUB_SETTINGS_ORDER }, (props) =>
-                    SkillsMark(props !== null && typeof props === 'object' && typeof props.size === 'number' ? props.size : 16),
-                  ),
-                ),
-              `${PACKAGE}: settings section icon`,
-            )
-          } catch (error) {
-            console.warn(`[${PACKAGE}] settings section refused: ${error?.message ?? error}`)
-          }
-        }
-
-        // 左侧栏那一行 + 它打开的整页。两者同进同退：没有 main 页，行点了也是空的。
-        function registerSidebarPage() {
-          if (!hasSlots || typeof slots.inject !== 'function') return
-          try {
-            ctx.effect(
-              () =>
-                slots.inject('sidebar.panellist', () => {
-                  const page = slots.register({ name: 'main', key: PACKAGE }, () => h(HubPage, { t, view: 'page' }))
-                  const row = slots.register(
-                    { name: 'sidebar.panellist', id: PACKAGE, order: HUB_PANEL_ORDER, label: () => t('hubTitle') },
-                    (props) => SkillsMark(props !== null && typeof props === 'object' && typeof props.size === 'number' ? props.size : 16),
-                  )
-                  return () => {
-                    if (typeof row === 'function') row()
-                    if (typeof page === 'function') page()
-                  }
-                }),
-              `${PACKAGE}: sidebar page`,
-            )
-          } catch (error) {
-            console.warn(`[${PACKAGE}] sidebar page refused: ${error?.message ?? error}`)
-          }
-        }
-
-        registerSettingsSection()
-        registerSidebarPage()
-
+        // One entry only: the right-sidebar tab. The settings page and the left panel page were
+        // dropped on request — they showed the same list in a wider table, and the tab already
+        // covers day-to-day use.
         const sidebar = ctx.get('betterSidebar') ?? ctx.betterSidebar
         if (sidebar === undefined || sidebar === null || typeof sidebar.registerTab !== 'function') {
           console.warn(`[${PACKAGE}] better-sidebar is not running: the skills tab cannot be registered`)
@@ -1417,7 +871,7 @@ window.__ModuleLoader__.load({
         }
         const disposeTab = sidebar.registerTab({
           id: PACKAGE,
-          title: () => t('hubTitle'),
+          title: () => t('panelTitle'),
           description: () => t('description'),
           icon: (size) => SkillsMark(size),
           order: 45,
