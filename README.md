@@ -2,7 +2,24 @@
 
 DSH「技能库」插件的源码仓库。只有一个入口：左侧栏「全局面板」（设置页与右侧栏页签已按需求移除，见 [ADR 0005](docs/adr/0005-left-panel-only.md)）。
 
-DSH 通过 profile 的 `link:` 直接加载本目录，不需要发布 npm 包：
+## 安装
+
+前置：DSH 桌面端（自带 `dsh` 命令；`dsh plugin` 只是把参数转给 profile 目录里的 pnpm，所以 pnpm 认的规格它都认）。下面写的是 `desktop` profile，装到别的 profile 就换成那个名字。
+
+**别的机器 —— 装 Release 里的 tgz**
+
+```powershell
+dsh --profile desktop plugin add https://github.com/qiaoxingchong/dsh-skills-panel/releases/download/v0.2.7/dsh-skills-panel-0.2.7.tgz
+```
+
+仓库目前是私有，匿名拉不动。要么把仓库设成公开，要么用 gh 先把包下下来再本地装：
+
+```powershell
+gh release download v0.2.7 -R qiaoxingchong/dsh-skills-panel -p '*.tgz' -D "$env:TEMP\dsh-skills-panel"
+dsh --profile desktop plugin add "$env:TEMP\dsh-skills-panel\dsh-skills-panel-0.2.7.tgz"
+```
+
+**本机开发 —— 直接指向源码目录**
 
 ```jsonc
 // ~/.dsh/profiles/desktop/package.json
@@ -10,6 +27,25 @@ DSH 通过 profile 的 `link:` 直接加载本目录，不需要发布 npm 包�
 ```
 
 改完 `index.js` / `client.js`，重启 DSH 即生效（客户端 bundle 不会热更）。
+
+**升级 / 卸载**
+
+```powershell
+dsh --profile desktop plugin add <新版本 tgz 或 URL>   # 升级 = 再 add 一次
+dsh --profile desktop plugin remove dsh-skills-panel   # 卸载
+```
+
+装完重启 DSH：宿主启动时会 reconcile，把带 `dsh.bundle` 的依赖自动写进 `dsh.profile.bundles`，不用手改清单。装的是哪一版，看 `GET /dsh-skills-panel/info` 返回的 `version`。
+
+## 发布新版本
+
+```powershell
+# 1) 改 package.json 的 version（占位：0.2.7 → 0.2.8）
+npm pack --pack-destination ..\SkillManagement-dist     # 2) 产出 dsh-skills-panel-X.Y.Z.tgz
+git add -A; git commit -m "chore: 版本 X.Y.Z"; git push  # 3) 提交
+git tag vX.Y.Z; git push origin vX.Y.Z                   # 4) 打标签
+gh release create vX.Y.Z ..\SkillManagement-dist\dsh-skills-panel-X.Y.Z.tgz --title vX.Y.Z --notes "改了什么"
+```
 
 ## 目录
 
