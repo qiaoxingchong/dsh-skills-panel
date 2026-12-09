@@ -46,6 +46,7 @@
   - 读取顺序：`~/.dsh/skills-panel/token` → `GITHUB_TOKEN` → `GH_TOKEN`。**文件优先**：环境变量是 DSH 启动那一刻的快照，改完得重启；面板里填的随时能改、能清。
   - 需要的最小权限：public 仓库只读就够（classic token 勾 `public_repo`，fine-grained 选 Public repositories → Contents: Read）。
   - 文件权限自动收紧到当前用户（`icacls /inheritance:r /grant:r <用户>:F`）；想换 token 覆盖文件即可，「清除」会删掉文件、回落到环境变量。
+  - 如果浮层里出现「这个字段要新宿主…」，说明宿主进程还是旧版（只重开面板/刷新页面不够，插件宿主只在启动时加载一次）：完全退出 DSH 再启动。`GET /dsh-skills-panel/info` 现在会带 `version` 与 `features`，面板靠它判断。
   - 接口：`POST /dsh-skills-panel/token`，body `{ "token": "ghp_…" }`（空串 = 清除），要 `x-skills-panel: 1`，返回 `{ ok, cleared, tokenSource, envToken, hasTokenFile, rate }`；`GET /dsh-skills-panel/info` 返回同样的状态。两处都**不会回显 token 本身**。
 - **中文悬停提示（不改技能本体）**：读 `~/.dsh/skills-panel/labels.json`，结构是
   `{ "labels": { "<slug>": { "name": "中文名", "description": "中文说明" } } }`（值也可以直接写一个中文字符串）。

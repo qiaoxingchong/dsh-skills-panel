@@ -66,6 +66,7 @@ function renderHub(overrides) {
   const classes = new Set()
   const attrs = new Map()
   const hrefs = new Set()
+  const disabled = new Set()
   const walk = (node) => {
     if (node === null || node === undefined || node === false || node === true) return
     if (typeof node === 'string' || typeof node === 'number') {
@@ -81,6 +82,7 @@ function renderHub(overrides) {
         walk(node.type(node.props))
         return
       }
+      if (node.type === 'button' && node.props.disabled === true) disabled.add(String(node.props.children))
       if (typeof node.props.className === 'string') {
         for (const one of node.props.className.split(/\s+/)) if (one !== '') classes.add(one)
       }
@@ -95,7 +97,7 @@ function renderHub(overrides) {
     }
   }
   walk(render())
-  return { text: text.join(' | '), classes, attrs, hrefs }
+  return { text: text.join(' | '), classes, attrs, hrefs, disabled }
 }
 
 const checks = []
@@ -107,7 +109,14 @@ checks.push(['未展开时没有输入框', !closed.text.includes('ghp_… 或 g
 
 const openFile = renderHub({
   7: true,
-  8: { tokenSource: 'file', envToken: 'GITHUB_TOKEN', hasTokenFile: true, rate: { limit: 5000, remaining: 4999, status: 200 } },
+  8: {
+    version: '0.2.2',
+    features: ['token', 'token-file-first'],
+    tokenSource: 'file',
+    envToken: 'GITHUB_TOKEN',
+    hasTokenFile: true,
+    rate: { limit: 5000, remaining: 4999, status: 200 },
+  },
 })
 checks.push(['展开后有输入框', openFile.text.includes('ghp_… 或 github_pat_…')])
 checks.push(['展开后有保存/清除/收起', openFile.text.includes('保存') && openFile.text.includes('清除') && openFile.text.includes('收起')])
@@ -122,21 +131,40 @@ checks.push([
   openFile.hrefs.has('https://github.com/settings/tokens/new?scopes=public_repo&description=dsh-skills-panel'),
 ])
 checks.push(['fine-grained 入口', openFile.hrefs.has('https://github.com/settings/personal-access-tokens/new')])
+checks.push(['新宿主时保存可用', !openFile.disabled.has('保存')])
 checks.push(['按钮带 aria-expanded', openFile.attrs.get('aria-expanded') === 'true'])
 
 const openNone = renderHub({
   7: true,
-  8: { tokenSource: 'none', envToken: '', hasTokenFile: false, rate: { limit: 60, remaining: 12, status: 200 } },
+  8: {
+    version: '0.2.2',
+    features: ['token'],
+    tokenSource: 'none',
+    envToken: '',
+    hasTokenFile: false,
+    rate: { limit: 60, remaining: 12, status: 200 },
+  },
 })
 checks.push(['免登录状态', openNone.text.includes('当前：免登录，每小时 60 次')])
 
 const openRejected = renderHub({
   7: true,
-  8: { tokenSource: 'file', envToken: '', hasTokenFile: true, rate: { limit: 0, remaining: 0, status: 401 } },
+  8: {
+    version: '0.2.2',
+    features: ['token'],
+    tokenSource: 'file',
+    envToken: '',
+    hasTokenFile: true,
+    rate: { limit: 0, remaining: 0, status: 401 },
+  },
   11: '已保存，下一次检查就用新令牌。',
 })
 checks.push(['401 会被写明', openRejected.text.includes('被 GitHub 拒绝（401）')])
 checks.push(['保存回执', openRejected.text.includes('已保存，下一次检查就用新令牌。')])
+
+// 老宿主（/info 没有 features）时不能让人白粘一个 token
+const openStale = renderHub({ 7: true, 8: { tokenSource: 'env', rate: { limit: 0, remaining: 0, status: 401 } } })
+checks.push(['老宿主禁用保存', openStale.disabled.has('保存') && openStale.disabled.has('清除')])
 
 let failed = 0
 for (const [name, ok] of checks) {

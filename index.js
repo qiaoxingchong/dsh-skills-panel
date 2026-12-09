@@ -24,6 +24,16 @@ const BIG_FILE_LIMIT = 2_000
 const LARGE_BLOB = 1_000_000
 const SUMMARY_MAX = 46
 const TIMEOUT_MS = 15_000
+/** What this build can do; the Client checks it to tell "old host" from "broken host". */
+const HOST_FEATURES = ['token', 'token-file-first']
+/** package.json version, so a mismatched Client can say which host it is talking to. */
+const PLUGIN_VERSION = (() => {
+  try {
+    return textOf(JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'))['version'])
+  } catch {
+    return ''
+  }
+})()
 
 export const inject = ['webServer']
 
@@ -422,6 +432,8 @@ async function rateInfo() {
   const answer = await readJson('https://api.github.com/rate_limit')
   const core = answer.ok ? record(record(answer.value)['resources'])['core'] : undefined
   return {
+    version: PLUGIN_VERSION,
+    features: HOST_FEATURES,
     tokenSource: auth.source,
     envToken: envTokenName(),
     hasTokenFile: existsSync(tokenPathOf(homedir())),

@@ -89,6 +89,7 @@ window.__ModuleLoader__.load({
       tokenGetFine: 'fine-grained 版',
       tokenGetTitle: '打开 GitHub 生成 classic token，public_repo 已预勾（只读公开仓库就够）',
       tokenGetFineTitle: '打开 GitHub 生成 fine-grained token：Public repositories → Contents: Read',
+      tokenHostStale: '这个字段要新宿主：当前宿主还是旧版（{version}），把 DSH 完全退出再启动一次就能保存。',
     }
 
     const DICT_EN = {
@@ -156,6 +157,7 @@ window.__ModuleLoader__.load({
       tokenGetFine: 'fine-grained',
       tokenGetTitle: 'Open GitHub to create a classic token with public_repo pre-selected (read-only is enough)',
       tokenGetFineTitle: 'Open GitHub to create a fine-grained token: Public repositories → Contents: Read',
+      tokenHostStale: 'This field needs the new host: the running one is {version}. Quit DSH completely and start it again.',
     }
 
     const interpolateOf = (dict, key, vars) => {
@@ -798,14 +800,22 @@ window.__ModuleLoader__.load({
           const answer = await readJson(
             await fetch(`${BASE}/info`, { cache: 'no-store', credentials: 'same-origin' }),
           )
-          if (alive.current) setTokenInfo(answer)
+          if (!alive.current) return
+          setTokenInfo(answer)
+          // An older host answers /info without the feature list: the write route is not there yet,
+          // so say so before someone pastes a token that cannot be saved.
+          const features = Array.isArray(answer.features) ? answer.features : []
+          if (!features.includes('token')) {
+            setTokenMsg(t('tokenHostStale', { version: answer.version || '—' }))
+            setTokenMsgWarn(true)
+          }
         } catch (failure) {
           if (!alive.current) return
           setTokenInfo({ tokenSource: 'none', envToken: '', hasTokenFile: false, rate: { limit: 0, remaining: 0, status: 0 } })
           setTokenMsg(String(failure?.message ?? failure))
           setTokenMsgWarn(true)
         }
-      }, [])
+      }, [t])
 
       const openToken = useCallback(() => {
         setTokenOpen(true)
@@ -829,13 +839,15 @@ window.__ModuleLoader__.load({
             setTokenMsgWarn(status >= 400)
           } catch (failure) {
             if (!alive.current) return
-            setTokenMsg(String(failure?.message ?? failure))
+            const raw = String(failure?.message ?? failure)
+            const stale = raw === '404' || raw === '405' || raw === 'empty'
+            setTokenMsg(stale ? t('tokenHostStale', { version: tokenInfo?.version || '—' }) : raw)
             setTokenMsgWarn(true)
           } finally {
             if (alive.current) setTokenBusy(false)
           }
         },
-        [t],
+        [t, tokenInfo],
       )
 
       const check = useCallback(async () => {
@@ -1065,6 +1077,9 @@ window.__ModuleLoader__.load({
         return source + tail
       }
 
+      const tokenHostStale =
+        tokenInfo !== null && !(Array.isArray(tokenInfo.features) ? tokenInfo.features : []).includes('token')
+
       const tokenPanel = tokenOpen
         ? h(
             'div',
@@ -1100,7 +1115,7 @@ window.__ModuleLoader__.load({
                 {
                   type: 'button',
                   className: 'dsh-btn dsh-btn-primary',
-                  disabled: tokenBusy,
+                  disabled: tokenBusy || tokenHostStale,
                   onClick: () => {
                     void writeToken(tokenDraft.trim())
                   },
@@ -1112,7 +1127,7 @@ window.__ModuleLoader__.load({
                 {
                   type: 'button',
                   className: 'dsh-btn',
-                  disabled: tokenBusy || tokenInfo === null || tokenInfo.tokenSource !== 'file',
+                  disabled: tokenBusy || tokenHostStale || tokenInfo === null || tokenInfo.tokenSource !== 'file',
                   onClick: () => {
                     void writeToken('')
                   },
