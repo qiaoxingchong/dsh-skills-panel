@@ -63,6 +63,23 @@ window.__ModuleLoader__.load({
       hubFiltered: '{shown} / {total}',
       hubNoMatch: '没有匹配的技能',
       hubNoUpdated: '—',
+      tokenOpen: 'GitHub 令牌',
+      tokenTitle: 'GitHub 令牌',
+      tokenHint: '写到 ~/.dsh/skills-panel/token（只取第一行），保存后立即生效、不用重启。文件优先于环境变量；留空保存等于清除。',
+      tokenPlaceholder: 'ghp_… 或 github_pat_…',
+      tokenSave: '保存',
+      tokenSaving: '保存中…',
+      tokenClear: '清除',
+      tokenClose: '收起',
+      tokenLoading: '正在读取当前令牌…',
+      tokenNone: '当前：免登录，每小时 60 次',
+      tokenEnv: '当前：环境变量 {name}，每小时 5000 次',
+      tokenFile: '当前：本机 token 文件，每小时 5000 次',
+      tokenRemaining: ' · 剩余 {remaining}/{limit}',
+      tokenRejected: ' · 被 GitHub 拒绝（{status}），换一个再试',
+      tokenSaved: '已保存，下一次检查就用新令牌。',
+      tokenCleared: '已清除本机 token 文件。',
+      tokenEnvAlso: '环境变量 {name} 里也有一个，但文件优先。',
     }
 
     const DICT_EN = {
@@ -108,6 +125,23 @@ window.__ModuleLoader__.load({
       hubFiltered: '{shown} / {total}',
       hubNoMatch: 'No matching skill',
       hubNoUpdated: '—',
+      tokenOpen: 'GitHub token',
+      tokenTitle: 'GitHub token',
+      tokenHint: 'Saved to ~/.dsh/skills-panel/token (first line only); effective immediately, no restart. The file wins over the environment; saving an empty field clears it.',
+      tokenPlaceholder: 'ghp_… or github_pat_…',
+      tokenSave: 'Save',
+      tokenSaving: 'Saving…',
+      tokenClear: 'Clear',
+      tokenClose: 'Close',
+      tokenLoading: 'Reading the current token…',
+      tokenNone: 'Current: anonymous, 60 requests/hour',
+      tokenEnv: 'Current: environment {name}, 5000 requests/hour',
+      tokenFile: 'Current: local token file, 5000 requests/hour',
+      tokenRemaining: ' · {remaining}/{limit} left',
+      tokenRejected: ' · rejected by GitHub ({status})',
+      tokenSaved: 'Saved. The next check uses the new token.',
+      tokenCleared: 'Cleared the local token file.',
+      tokenEnvAlso: 'A token is also set in {name}; the file wins.',
     }
 
     const interpolateOf = (dict, key, vars) => {
@@ -231,6 +265,14 @@ window.__ModuleLoader__.load({
 .dsh-empty{display:flex;flex-direction:column;align-items:center;gap:6px;padding:36px 16px;color:var(--dsw-alias-label-secondary);font-size:13px;text-align:center}
 .dsh-note{padding:10px 12px;font-size:12px;color:var(--dsw-alias-label-secondary)}
 .dsh-note-error{color:var(--dsw-alias-state-error-primary)}
+.dsh-token{display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid var(--dsw-alias-border-l1);border-radius:12px;background:var(--dsw-alias-bg-layer-2)}
+.dsh-token-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:13px;font-weight:600}
+.dsh-token-state{font-weight:400;font-size:12px;color:var(--dsw-alias-label-secondary)}
+.dsh-token-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dsh-token-row .dsh-input{flex:1 1 260px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.dsh-token-hint{font-size:12px;line-height:17px;color:var(--dsw-alias-label-tertiary)}
+.dsh-token-msg{font-size:12px;color:var(--dsw-alias-state-success-primary)}
+.dsh-token-msg-warn{color:var(--dsw-alias-state-warn-primary)}
 .dsh-foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--dsw-alias-label-tertiary)}
 .dsh-link{color:var(--dsw-alias-link,var(--dsw-alias-label-secondary));text-decoration:none}
 .dsh-link:hover{text-decoration:underline}
@@ -262,7 +304,8 @@ window.__ModuleLoader__.load({
       }
       if (!response.ok) {
         const error = value !== undefined && typeof value === 'object' ? value : {}
-        throw new Error(String(error.error ?? response.status))
+        // Prefer the host's sentence over its short code: a bare "check" is unreadable.
+        throw new Error(String(error.message ?? error.error ?? response.status))
       }
       if (value === undefined || typeof value !== 'object' || value === null) throw new Error('empty')
       return value
@@ -696,6 +739,12 @@ window.__ModuleLoader__.load({
       const [updating, setUpdating] = useState(false)
       const [confirming, setConfirming] = useState(false)
       const [note, setNote] = useState('')
+      const [tokenOpen, setTokenOpen] = useState(false)
+      const [tokenInfo, setTokenInfo] = useState(null)
+      const [tokenDraft, setTokenDraft] = useState('')
+      const [tokenBusy, setTokenBusy] = useState(false)
+      const [tokenMsg, setTokenMsg] = useState('')
+      const [tokenMsgWarn, setTokenMsgWarn] = useState(false)
       const [query, setQuery] = useState('')
       const [repo, setRepo] = useState('')
       const [state, setState] = useState('')
@@ -724,6 +773,53 @@ window.__ModuleLoader__.load({
           setPhase('error')
         }
       }, [workspace])
+
+      // The quota is only asked for when the token field is opened: opening the page must never
+      // spend a GitHub request on its own.
+      const loadToken = useCallback(async () => {
+        try {
+          const answer = await readJson(
+            await fetch(`${BASE}/info`, { cache: 'no-store', credentials: 'same-origin' }),
+          )
+          if (alive.current) setTokenInfo(answer)
+        } catch (failure) {
+          if (!alive.current) return
+          setTokenInfo({ tokenSource: 'none', envToken: '', hasTokenFile: false, rate: { limit: 0, remaining: 0, status: 0 } })
+          setTokenMsg(String(failure?.message ?? failure))
+          setTokenMsgWarn(true)
+        }
+      }, [])
+
+      const openToken = useCallback(() => {
+        setTokenOpen(true)
+        setTokenMsg('')
+        setTokenMsgWarn(false)
+        void loadToken()
+      }, [loadToken])
+
+      const writeToken = useCallback(
+        async (value) => {
+          setTokenBusy(true)
+          setTokenMsg('')
+          setTokenMsgWarn(false)
+          try {
+            const answer = await post('/token', '', { token: value })
+            if (!alive.current) return
+            setTokenInfo(answer)
+            setTokenDraft('')
+            setTokenMsg(value === '' ? t('tokenCleared') : t('tokenSaved'))
+            const status = typeof answer.rate?.status === 'number' ? answer.rate.status : 0
+            setTokenMsgWarn(status >= 400)
+          } catch (failure) {
+            if (!alive.current) return
+            setTokenMsg(String(failure?.message ?? failure))
+            setTokenMsgWarn(true)
+          } finally {
+            if (alive.current) setTokenBusy(false)
+          }
+        },
+        [t],
+      )
 
       const check = useCallback(async () => {
         setChecking(true)
@@ -833,6 +929,19 @@ window.__ModuleLoader__.load({
             },
             checking ? t('checking') : t('refresh'),
           ),
+          h(
+            'button',
+            {
+              type: 'button',
+              className: 'dsh-btn',
+              'aria-expanded': tokenOpen,
+              onClick: () => {
+                if (tokenOpen) setTokenOpen(false)
+                else openToken()
+              },
+            },
+            t('tokenOpen'),
+          ),
           updates > 0 || updating
             ? confirming
               ? h(
@@ -920,6 +1029,100 @@ window.__ModuleLoader__.load({
         ),
         h('span', { className: 'dsh-meta' }, meta),
       )
+
+      const tokenStateText = () => {
+        const info = tokenInfo
+        if (info === null) return t('tokenLoading')
+        const rate = info.rate ?? {}
+        const status = typeof rate.status === 'number' ? rate.status : 0
+        const source =
+          info.tokenSource === 'file'
+            ? t('tokenFile')
+            : info.tokenSource === 'env'
+              ? t('tokenEnv', { name: info.envToken || 'GITHUB_TOKEN' })
+              : t('tokenNone')
+        const tail =
+          status >= 400
+            ? t('tokenRejected', { status: String(status) })
+            : t('tokenRemaining', { remaining: String(rate.remaining ?? 0), limit: String(rate.limit ?? 0) })
+        return source + tail
+      }
+
+      const tokenPanel = tokenOpen
+        ? h(
+            'div',
+            { className: 'dsh-token', key: 'token' },
+            h(
+              'div',
+              { className: 'dsh-token-head' },
+              t('tokenTitle'),
+              h('span', { className: 'dsh-token-state' }, tokenStateText()),
+            ),
+            h(
+              'div',
+              { className: 'dsh-token-row' },
+              h('input', {
+                className: 'dsh-input',
+                type: 'password',
+                value: tokenDraft,
+                placeholder: t('tokenPlaceholder'),
+                'aria-label': t('tokenTitle'),
+                autoComplete: 'off',
+                spellCheck: false,
+                onChange: (event) => {
+                  setTokenDraft(event.target.value)
+                },
+                onKeyDown: (event) => {
+                  if (event.key !== 'Enter' || tokenBusy) return
+                  event.preventDefault()
+                  void writeToken(tokenDraft.trim())
+                },
+              }),
+              h(
+                'button',
+                {
+                  type: 'button',
+                  className: 'dsh-btn dsh-btn-primary',
+                  disabled: tokenBusy,
+                  onClick: () => {
+                    void writeToken(tokenDraft.trim())
+                  },
+                },
+                tokenBusy ? t('tokenSaving') : t('tokenSave'),
+              ),
+              h(
+                'button',
+                {
+                  type: 'button',
+                  className: 'dsh-btn',
+                  disabled: tokenBusy || tokenInfo === null || tokenInfo.tokenSource !== 'file',
+                  onClick: () => {
+                    void writeToken('')
+                  },
+                },
+                t('tokenClear'),
+              ),
+              h(
+                'button',
+                {
+                  type: 'button',
+                  className: 'dsh-btn',
+                  onClick: () => {
+                    setTokenOpen(false)
+                  },
+                },
+                t('tokenClose'),
+              ),
+            ),
+            h('div', { className: 'dsh-token-hint' }, t('tokenHint')),
+            tokenInfo !== null && tokenInfo.tokenSource === 'file' && (tokenInfo.envToken ?? '') !== ''
+              ? h('div', { className: 'dsh-token-hint' }, t('tokenEnvAlso', { name: tokenInfo.envToken }))
+              : null,
+            tokenMsg === ''
+              ? null
+              : h('div', { className: `dsh-token-msg${tokenMsgWarn ? ' dsh-token-msg-warn' : ''}` }, tokenMsg),
+          )
+        : null
 
       const bodyOf = () => {
         if (phase === 'loading' && data === null) return h('div', { className: 'dsh-empty' }, t('checking'))
@@ -1027,6 +1230,7 @@ window.__ModuleLoader__.load({
         h('style', null, CSS),
         header,
         filters,
+        tokenPanel,
         error === '' ? null : h('div', { className: 'dsh-note dsh-note-error' }, error),
         note === '' ? null : h('div', { className: 'dsh-note' }, note),
         h('div', { className: 'dsh-card' }, bodyOf()),

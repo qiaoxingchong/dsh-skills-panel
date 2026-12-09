@@ -57,6 +57,9 @@ if (which === 'state') {
 } else if (which === 'check') {
   const answer = await call(`/dsh-skills-panel/check?workspace=${encodeURIComponent(workspace)}`, { method: 'POST' })
   console.log(JSON.stringify({ status: answer.status, total: answer.body.total, updates: answer.body.updates, checkedAt: answer.body.checkedAt, note: answer.body.note, groups: (answer.body.groups ?? []).map((g) => `${g.label || '本机'} · ${g.count} · ${g.items.map((i) => `${i.slug}:${i.status}`).join(',')}`) }, null, 2))
+} else if (which === 'info') {
+  const answer = await call('/dsh-skills-panel/info')
+  console.log(JSON.stringify(answer.body, null, 2))
 } else if (which === 'update') {
   const slugs = process.argv.slice(4)
   const answer = await call(`/dsh-skills-panel/update?workspace=${encodeURIComponent(workspace)}`, { method: 'POST', body: { slugs } })

@@ -13,7 +13,7 @@
 1. 打开右侧栏，点 `+` 选「技能」；
 2. 面板顶部 `62 个 · 0 个有新版 · 检查于 15:38` 就是工作台卡片那行副标题；
 3. 每个分组是一行 `▸ owner/repo · 数量`，右侧 GitHub 图标直接打开来源仓库，点分组名展开技能列表；每条技能是两行：第一行 `技能名 + 中文标题 + 状态`，第二行是中文描述（来源是侧置标签表，SKILL.md 一个字都不改），悬停还能看到完整的中文提示；
-4. 右上角圆形箭头 = 检查更新（GitHub API；免 token 每小时 60 次，带 token 5000 次，配置见下）；
+4. 右上角圆形箭头 = 检查更新（GitHub API；免 token 每小时 60 次，带 token 5000 次）；签名右边的「GitHub 令牌」按钮可以就地填 token，见下；
 5. 有新版时底部出现「全部更新」，写入前先备份到 `~/.dsh/skills-panel/backup/<时间戳>/`。
 
 右侧栏页签可以在 **设置 → 侧边卡片** 里开/关（那页由 dsh-better-sidebar 提供）。
@@ -22,7 +22,7 @@
 
 ## 自检
 
-- 宿主侧：`GET /dsh-skills-panel/state?workspace=<路径>` 返回面板数据（加 `&scope=all` 连所有已注册工作区一起扫，宽表页用这个）；`POST /dsh-skills-panel/check` 联网检查（同一 workspace+scope 并发时只跑一个）；`POST /dsh-skills-panel/update` 更新；`POST /dsh-skills-panel/open` 打开备份目录 / 标签文件；`GET /dsh-skills-panel/info` 看 token 来源与剩余额度。
+- 宿主侧：`GET /dsh-skills-panel/state?workspace=<路径>` 返回面板数据（加 `&scope=all` 连所有已注册工作区一起扫，宽表页用这个）；`POST /dsh-skills-panel/check` 联网检查（同一 workspace+scope 并发时只跑一个）；`POST /dsh-skills-panel/update` 更新；`POST /dsh-skills-panel/open` 打开备份目录 / 标签文件；`GET /dsh-skills-panel/info` 看 token 来源与剩余额度；`POST /dsh-skills-panel/token` 写/清除 GitHub 令牌。
 - 客户端：页面加载后客户端会 `POST /dsh-skills-panel/hello` 一次，`GET /dsh-skills-panel/client` 能看到 `{ tab: true }` 就说明页签注册成功。
 - 写接口要求 `x-skills-panel: 1` 请求头（挡掉普通网页的跨站表单/简单请求），所以只能用本插件页面或带该头的脚本调用。
 
@@ -41,11 +41,12 @@
 
 ## 配置
 
-- **GitHub 额度**：检查更新走 GitHub API，免登录每小时 60 次（一个仓库 2 次请求，11 个仓库就 22 次，点两下就用完了）。带 token 是每小时 5000 次。
-  - token 读取顺序：`GITHUB_TOKEN` → `GH_TOKEN` → `~/.dsh/skills-panel/token`（文件只取第一行）。
-  - 环境变量要在 **DSH 启动时**就在进程里才生效（`setx` / 用户环境变量改完要重启 DSH）；不想重启就往 token 文件里写，插件每次请求都会重新读，立即生效。
-  - 文件权限已收紧到当前用户（`icacls /inheritance:r`）。想换 token 直接覆盖这个文件即可。
-  - 查看当前用的是哪一路、还剩多少次：`GET /dsh-skills-panel/info` → `{ tokenSource: "env" | "file" | "none", rate: { limit, remaining } }`（不会回显 token 本身）。
+- **GitHub 令牌与额度**：检查更新走 GitHub API，免登录每小时 60 次（一个仓库 2 次请求，11 个仓库就 22 次，点两下就用完了）。带 token 是每小时 5000 次。
+  - **最快的方式**：「技能库」页右上角点「GitHub 令牌」，把 PAT 粘进去保存。它写到 `~/.dsh/skills-panel/token`（只取第一行），插件每次请求都重新读，**立即生效、不用重启**。同一处会显示当前用的是哪一路、还剩多少次，token 无效（401）会直接写在状态行里。
+  - 读取顺序：`~/.dsh/skills-panel/token` → `GITHUB_TOKEN` → `GH_TOKEN`。**文件优先**：环境变量是 DSH 启动那一刻的快照，改完得重启；面板里填的随时能改、能清。
+  - 需要的最小权限：public 仓库只读就够（classic token 勾 `public_repo`，fine-grained 选 Public repositories → Contents: Read）。
+  - 文件权限自动收紧到当前用户（`icacls /inheritance:r /grant:r <用户>:F`）；想换 token 覆盖文件即可，「清除」会删掉文件、回落到环境变量。
+  - 接口：`POST /dsh-skills-panel/token`，body `{ "token": "ghp_…" }`（空串 = 清除），要 `x-skills-panel: 1`，返回 `{ ok, cleared, tokenSource, envToken, hasTokenFile, rate }`；`GET /dsh-skills-panel/info` 返回同样的状态。两处都**不会回显 token 本身**。
 - **中文悬停提示（不改技能本体）**：读 `~/.dsh/skills-panel/labels.json`，结构是
   `{ "labels": { "<slug>": { "name": "中文名", "description": "中文说明" } } }`（值也可以直接写一个中文字符串）。
   - 只影响面板的悬停文本，SKILL.md / frontmatter 一个字节都不动，所以上游更新、`npx skills add` 重装都不会把它冲掉；反过来重装也不影响标签。

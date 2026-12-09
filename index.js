@@ -7,8 +7,8 @@
  *
  * No dependency on the workbench: the Client half is a better-sidebar tab.
  */
-import { spawn } from 'node:child_process'
-import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { execFileSync, spawn } from 'node:child_process'
+import { chmodSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
 
@@ -366,15 +366,71 @@ function writeStatusCache(home, value) {
 
 /* ── GitHub reads ───────────────────────────────────────────────────── */
 
+/** Which environment variable carries a token, if any. Only used for the panel's hint. */
+function envTokenName() {
+  if (textOf(process.env['GITHUB_TOKEN']) !== '') return 'GITHUB_TOKEN'
+  if (textOf(process.env['GH_TOKEN']) !== '') return 'GH_TOKEN'
+  return ''
+}
+
 function githubToken() {
-  const fromEnv = textOf(process.env['GITHUB_TOKEN']) || textOf(process.env['GH_TOKEN'])
-  if (fromEnv !== '') return { token: fromEnv, source: 'env' }
-  // Written by the user (or by the agent that installed the plugin) when a restart is not
-  // wanted: the running host process keeps the environment it was launched with.
+  // The file wins: it is the one someone typed into the panel, and the running host keeps the
+  // environment it was launched with — so this is the only source that can be fixed without a
+  // restart. An environment token is the fallback, not the override.
   const text = readTextOf(tokenPathOf(homedir()))
   const line = text.split(/\r?\n/).map((one) => one.trim()).find((one) => one !== '') ?? ''
   if (line !== '') return { token: line, source: 'file' }
+  const fromEnv = textOf(process.env['GITHUB_TOKEN']) || textOf(process.env['GH_TOKEN'])
+  if (fromEnv !== '') return { token: fromEnv, source: 'env' }
   return { token: '', source: 'none' }
+}
+
+/** The token file is a credential: only this user may read it. */
+function hardenTokenFile(path) {
+  try {
+    if (process.platform === 'win32') {
+      const user = textOf(process.env['USERNAME'])
+      const grant = user === '' ? [] : ['/grant:r', `${user}:F`]
+      execFileSync('icacls', [path, '/inheritance:r', ...grant], { stdio: 'ignore', windowsHide: true })
+    } else {
+      chmodSync(path, 0o600)
+    }
+  } catch (error) {
+    log(`cannot tighten the token file: ${error?.message ?? error}`)
+  }
+}
+
+/** `''` clears the file, falling back to the environment token (if any). */
+function saveTokenFile(value) {
+  const path = tokenPathOf(homedir())
+  if (value === '') {
+    try {
+      rmSync(path, { force: true })
+    } catch (error) {
+      log(`cannot clear the token file: ${error?.message ?? error}`)
+    }
+    return
+  }
+  mkdirSync(dirname(path), { recursive: true })
+  writeFileSync(path, `${value}\n`, { encoding: 'utf8', mode: 0o600 })
+  hardenTokenFile(path)
+}
+
+/** What the GitHub calls currently use and how much quota is left. Never returns the token. */
+async function rateInfo() {
+  const auth = githubToken()
+  const answer = await readJson('https://api.github.com/rate_limit')
+  const core = answer.ok ? record(record(answer.value)['resources'])['core'] : undefined
+  return {
+    tokenSource: auth.source,
+    envToken: envTokenName(),
+    hasTokenFile: existsSync(tokenPathOf(homedir())),
+    rate: {
+      limit: answer.ok ? numberAt(core, 'limit') : 0,
+      remaining: answer.ok ? numberAt(core, 'remaining') : 0,
+      status: answer.ok ? 200 : typeof answer.status === 'number' ? answer.status : 0,
+    },
+  }
 }
 
 async function readJson(url) {
@@ -723,21 +779,26 @@ function buildState(home, workspace, scope) {
 
 /** Network check for every repo-locked skill; the answer is cached on disk. */
 async function checkAll(ctx, home, workspace, options) {
-  const scan = scanSkills(home, workspace, options?.scope)
+  const scope = textOf(options?.scope)
+  const scan = scanSkills(home, workspace, scope)
   const lock = lockMapOf(home)
   const cache = new Map()
   const statuses = {}
   let limited = false
+  let rejected = false
   for (const skill of scan.skills) {
     const entry = lock.get(skill.slug)
     if (entry === undefined) continue
     const verdict = await verdictOf(cache, entry)
     statuses[skill.slug] = { status: verdict.status, ...(verdict.why === undefined ? {} : { why: verdict.why }) }
-    if (verdict.status === 'unread' && (verdict.httpStatus === 403 || verdict.httpStatus === 429)) limited = true
+    if (verdict.status !== 'unread') continue
+    if (verdict.httpStatus === 401) rejected = true
+    else if (verdict.httpStatus === 403 || verdict.httpStatus === 429) limited = true
   }
   writeStatusCache(home, { at: new Date().toISOString(), statuses })
   const notes = []
-  if (limited) notes.push('GitHub 接口这次没读完（免登录每小时 60 次），没读到的先按「未检查」显示。')
+  if (rejected) notes.push('GitHub 说这个令牌无效（401），没读到的先按「未检查」显示。点「GitHub 令牌」换一个，或清除后按免登录每小时 60 次跑。')
+  else if (limited) notes.push('GitHub 接口这次没读完（免登录每小时 60 次），没读到的先按「未检查」显示。点「GitHub 令牌」填一个 token 可以升到每小时 5000 次。')
   let translation
   if (options?.translate !== false) {
     translation = await translateMissing(ctx, home, workspace, scope).catch((error) => ({
@@ -1034,7 +1095,7 @@ export function apply(ctx) {
         try {
           sendJson(res, 200, stateFor(workspace, scope))
         } catch (error) {
-          sendJson(res, 500, { ok: false, error: 'scan', message: String(error?.message ?? error) })
+          sendJson(res, 500, { ok: false, error: 'scan', message: `读取技能失败：${String(error?.message ?? error)}` })
         }
       },
     ],
@@ -1051,7 +1112,7 @@ export function apply(ctx) {
           lastScan = { key: '', at: 0, state: undefined }
           sendJson(res, 200, state)
         } catch (error) {
-          sendJson(res, 500, { ok: false, error: 'check', message: String(error?.message ?? error) })
+          sendJson(res, 500, { ok: false, error: 'check', message: `检查失败：${String(error?.message ?? error)}` })
         }
       },
     ],
@@ -1140,16 +1201,29 @@ export function apply(ctx) {
       `${BASE}/info`,
       async (req, res) => {
         if (methodOf(req) !== 'GET' && methodOf(req) !== 'HEAD') return sendJson(res, 405, { ok: false, error: 'method' })
-        const auth = githubToken()
-        const answer = await readJson('https://api.github.com/rate_limit')
-        const core = answer.ok ? record(record(answer.value)['resources'])['core'] : undefined
-        sendJson(res, 200, {
-          ok: true,
-          tokenSource: auth.source,
-          rate: answer.ok
-            ? { limit: numberAt(core, 'limit'), remaining: numberAt(core, 'remaining') }
-            : { limit: 0, remaining: 0, status: typeof answer.status === 'number' ? answer.status : 0 },
-        })
+        sendJson(res, 200, { ok: true, ...(await rateInfo()) })
+      },
+    ],
+    // The panel's "GitHub 令牌" field writes ~/.dsh/skills-panel/token; an empty token clears it.
+    // The answer is rateInfo(), so the field can show the new source and quota without a second
+    // request — and a rejected token shows up as status 401 right away.
+    [
+      `${BASE}/token`,
+      async (req, res) => {
+        if (!writableRequest(req)) return sendJson(res, 405, { ok: false, error: '请求没带 x-skills-panel: 1，不接受写入' })
+        const body = await readBody(req)
+        if (body === undefined) return sendJson(res, 400, { ok: false, error: '请求体不是合法 JSON' })
+        const raw = textOf(record(body)['token'])
+        const cleaned = raw.replace(/\s+/g, '')
+        if (cleaned !== '' && !/^[A-Za-z0-9_]{20,255}$/.test(cleaned)) {
+          return sendJson(res, 400, { ok: false, error: 'token 看起来不对：只接受字母、数字和下划线，长度 20~255' })
+        }
+        try {
+          saveTokenFile(cleaned)
+        } catch (error) {
+          return sendJson(res, 500, { ok: false, error: `写不了 token 文件：${String(error?.message ?? error)}` })
+        }
+        sendJson(res, 200, { ok: true, cleared: cleaned === '', ...(await rateInfo()) })
       },
     ],
   ]

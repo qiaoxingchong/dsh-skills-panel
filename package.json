@@ -1,6 +1,6 @@
 {
   "name": "dsh-skills-panel",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "description": "A right-sidebar skills panel: lists local skills grouped by their source repository, checks upstream and updates them.",

@@ -19,7 +19,7 @@ DSH 通过 profile 的 `link:` 直接加载本目录，不需要发布 npm 包�
 | [client.js](client.js) | 客户端：三个入口的 UI（`HubPage` 宽表 + `Panel` 窄版 + 全部 CSS / 中文文案） |
 | [package.json](package.json) · [cordis.patch.yml](cordis.patch.yml) | 插件清单：bundle patch、client 注入、exports |
 | `locale/` | 插件名与描述的 i18n |
-| [scripts/smoke.mjs](scripts/smoke.mjs) · [scripts/client-smoke.mjs](scripts/client-smoke.mjs) | 离线自检（宿主侧 / 客户端），[state.sample.json](scripts/state.sample.json) 是客户端自检的状态种子 |
+| [scripts/smoke.mjs](scripts/smoke.mjs) · [scripts/client-smoke.mjs](scripts/client-smoke.mjs) · [scripts/hub-smoke.mjs](scripts/hub-smoke.mjs) | 离线自检：宿主接口 / 右栏窄版 / 设置页宽表（含 GitHub 令牌那一块），[state.sample.json](scripts/state.sample.json) 是状态种子 |
 | `docs/` | [插件使用与配置说明](docs/plugin-readme.md)、`docs/adr/` |
 
 技能快照**不在**本仓库：在 `E:\SkillManagement.snapshot`（独立 git 仓库，见 [ADR 0003](docs/adr/0003-snapshot-out-of-plugin-repo.md)）。
@@ -28,7 +28,9 @@ DSH 通过 profile 的 `link:` 直接加载本目录，不需要发布 npm 包�
 
 ```powershell
 node scripts/smoke.mjs         # 宿主侧：用假 ctx 挂上插件，打一遍 /dsh-skills-panel/* 接口
-node scripts/client-smoke.mjs  # 客户端：假 React 渲染面板，走一遍树
+node scripts/smoke.mjs info    # 宿主侧：只看 token 来源与 GitHub 剩余额度
+node scripts/client-smoke.mjs  # 客户端：假 React 渲染右栏窄版，走一遍树
+node scripts/hub-smoke.mjs     # 客户端：假 React 渲染设置页宽表（含「GitHub 令牌」展开态）
 ```
 
 两个都是离线自检，不联网、不碰真实技能目录。
@@ -51,7 +53,8 @@ node scripts/client-smoke.mjs  # 客户端：假 React 渲染面板，走一遍�
 | `POST /dsh-skills-panel/check` | 联网检查上游新版（同一 workspace+scope 并发只跑一次） |
 | `POST /dsh-skills-panel/update` | 更新技能（先备份到 `~/.dsh/skills-panel/backup/<时间戳>/`） |
 | `POST /dsh-skills-panel/open` | 打开备份目录 / 标签文件 |
-| `GET /dsh-skills-panel/info` | GitHub token 来源与剩余额度 |
+| `GET /dsh-skills-panel/info` | GitHub token 来源与剩余额度（不回显 token） |
+| `POST /dsh-skills-panel/token` | 写 / 清除 `~/.dsh/skills-panel/token`（空串 = 清除），返回新的来源与额度 |
 | `POST /dsh-skills-panel/hello` · `GET .../client` | 客户端注册自检 |
 
 写接口要求 `x-skills-panel: 1` 请求头。
