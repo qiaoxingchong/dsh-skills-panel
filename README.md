@@ -6,6 +6,8 @@ DSH「技能库」插件：在左侧栏「全局面板」里按来源仓库列�
 
 ## 安装
 
+> npm 包还没首次发布，现在先用下面的 Release tgz 或源码安装；发布之后这里的那条才会生效。
+
 **DSH 桌面版**：应用里的 **插件 → 添加插件**，填 `@qiaoxingchong/dsh-skills-panel`。装完**完全退出 DSH 再打开**，在 **插件 → 已安装** 里确认已启用。
 
 **自己跑的 DSH Web / 别的 profile**（`dsh plugin` 只是把参数转给 profile 里的 pnpm）：
