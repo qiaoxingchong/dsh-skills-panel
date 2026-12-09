@@ -2,6 +2,8 @@
 
 DSH「技能库」插件的源码仓库。只有一个入口：左侧栏「全局面板」（设置页与右侧栏页签已按需求移除，见 [ADR 0005](docs/adr/0005-left-panel-only.md)）。
 
+**主仓库在本机这个目录**，DSH 用 profile 的 `link:` 直接加载它，改完重启即生效。GitHub 上那份只当**发版渠道**：平时改动只在本机提交，发版时才推一次标签、挂上 tgz，给别人装的时候从 Release 下载。别把 GitHub 当成开发的主仓库来用。
+
 ## 安装
 
 前置：DSH 桌面端（自带 `dsh` 命令；`dsh plugin` 只是把参数转给 profile 目录里的 pnpm，所以 pnpm 认的规格它都认）。下面写的是 `desktop` profile，装到别的 profile 就换成那个名字。
@@ -40,12 +42,21 @@ dsh --profile desktop plugin remove dsh-skills-panel   # 卸载
 
 ## 发布新版本
 
+平时的提交只留在本机，不用 push。要发版了才动 GitHub：
+
 ```powershell
 # 1) 改 package.json 的 version（占位：0.2.7 → 0.2.8）
-npm pack --pack-destination ..\SkillManagement-dist     # 2) 产出 dsh-skills-panel-X.Y.Z.tgz
-git add -A; git commit -m "chore: 版本 X.Y.Z"; git push  # 3) 提交
-git tag vX.Y.Z; git push origin vX.Y.Z                   # 4) 打标签
+# 2) 打出这一版的包
+npm pack --pack-destination ..\SkillManagement-dist          # 产出 dsh-skills-panel-X.Y.Z.tgz
+
+# 3) 发版时一次性同步：提交、标签、推送
+git add -A; git commit -m "chore: 版本 X.Y.Z"
+git tag vX.Y.Z
+git push origin main vX.Y.Z
+
+# 4) 建 Release 并挂资产
 gh release create vX.Y.Z ..\SkillManagement-dist\dsh-skills-panel-X.Y.Z.tgz --title vX.Y.Z --notes "改了什么"
+
 # 5) 再传一份不带版本号的，让 latest/download/dsh-skills-panel.tgz 始终可用
 Copy-Item ..\SkillManagement-dist\dsh-skills-panel-X.Y.Z.tgz ..\SkillManagement-dist\dsh-skills-panel.tgz -Force
 gh release upload vX.Y.Z ..\SkillManagement-dist\dsh-skills-panel.tgz --clobber
@@ -106,7 +117,8 @@ node scripts/hub-smoke.mjs     # 客户端：假 React 渲染宽表页面，走�
 
 | 仓库 / 分支 | 作用 |
 | --- | --- |
-| 本仓库 `main` | 插件源码。本机用 `link:` 挂进 profile，别的机器装 Release 里的 tgz |
+| 本机这个目录（**主仓库**） | 插件源码的正式开发地，DSH 用 `link:` 直接加载；平时提交、改代码都在这儿 |
+| GitHub `main`（发版渠道） | 发版时才同步一次的镜像；它的价值是给人下载 Release 里的 tgz，不是开发地 |
 | 本仓库 `plugin-source` | 本机旧仓库那一份历史，只有 1 个 commit |
 | 技能快照（本机另一份独立 git 仓库，未发布） | 面板里 61 个技能的只读快照 + 面板数据快照，由那边的 `scripts/sync-panel.ps1` 生成 |
 
