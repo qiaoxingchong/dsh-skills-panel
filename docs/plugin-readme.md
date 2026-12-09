@@ -42,7 +42,7 @@
 ## 配置
 
 - **GitHub 令牌与额度**：检查更新走 GitHub API，免登录每小时 60 次（一个仓库 2 次请求，11 个仓库就 22 次，点两下就用完了）。带 token 是每小时 5000 次。
-  - **最快的方式**：「技能库」页右上角点「GitHub 令牌」，把 PAT 粘进去保存。它写到 `~/.dsh/skills-panel/token`（只取第一行），插件每次请求都重新读，**立即生效、不用重启**。同一处会显示当前用的是哪一路、还剩多少次，token 无效（401）会直接写在状态行里。
+  - **最快的方式**：「技能库」页右上角点「GitHub 令牌」，浮层里就有「在 GitHub 生成一个」链接（classic token，public_repo 已预勾；旁边还有 fine-grained 入口），生成完粘回去保存。它写到 `~/.dsh/skills-panel/token`（只取第一行），插件每次请求都重新读，**立即生效、不用重启**。同一处会显示当前用的是哪一路、还剩多少次，token 无效（401）会直接写在状态行里。
   - 读取顺序：`~/.dsh/skills-panel/token` → `GITHUB_TOKEN` → `GH_TOKEN`。**文件优先**：环境变量是 DSH 启动那一刻的快照，改完得重启；面板里填的随时能改、能清。
   - 需要的最小权限：public 仓库只读就够（classic token 勾 `public_repo`，fine-grained 选 Public repositories → Contents: Read）。
   - 文件权限自动收紧到当前用户（`icacls /inheritance:r /grant:r <用户>:F`）；想换 token 覆盖文件即可，「清除」会删掉文件、回落到环境变量。

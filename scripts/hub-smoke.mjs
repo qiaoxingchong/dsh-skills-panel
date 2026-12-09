@@ -65,6 +65,7 @@ function renderHub(overrides) {
   const text = []
   const classes = new Set()
   const attrs = new Map()
+  const hrefs = new Set()
   const walk = (node) => {
     if (node === null || node === undefined || node === false || node === true) return
     if (typeof node === 'string' || typeof node === 'number') {
@@ -87,13 +88,14 @@ function renderHub(overrides) {
         if (name === 'children') continue
         if (typeof value === 'string' && (name === 'title' || name === 'placeholder' || name === 'aria-label')) text.push(value)
         if (name === 'aria-expanded') attrs.set('aria-expanded', String(value))
+        if (name === 'href' && typeof value === 'string') hrefs.add(value)
       }
       walk(node.props.children)
       return
     }
   }
   walk(render())
-  return { text: text.join(' | '), classes, attrs }
+  return { text: text.join(' | '), classes, attrs, hrefs }
 }
 
 const checks = []
@@ -114,6 +116,12 @@ checks.push(['状态显示剩余额度', openFile.text.includes('剩余 4999/500
 checks.push(['提示文件优先于环境变量', openFile.text.includes('环境变量 GITHUB_TOKEN 里也有一个')])
 checks.push(['提示写到 token 文件', openFile.text.includes('~/.dsh/skills-panel/token')])
 checks.push(['叶子组件类名', openFile.classes.has('dsh-token') && openFile.classes.has('dsh-token-row')])
+checks.push(['一键生成令牌入口', openFile.text.includes('在 GitHub 生成一个')])
+checks.push([
+  'classic 链接预勾 public_repo',
+  openFile.hrefs.has('https://github.com/settings/tokens/new?scopes=public_repo&description=dsh-skills-panel'),
+])
+checks.push(['fine-grained 入口', openFile.hrefs.has('https://github.com/settings/personal-access-tokens/new')])
 checks.push(['按钮带 aria-expanded', openFile.attrs.get('aria-expanded') === 'true'])
 
 const openNone = renderHub({

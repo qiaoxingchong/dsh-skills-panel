@@ -12,6 +12,10 @@ window.__ModuleLoader__.load({
 
     const PACKAGE = 'dsh-skills-panel'
     const BASE = '/dsh-skills-panel'
+    /** 一键去 GitHub 生成令牌：classic 默认勾上 public_repo（只读公开仓库就够了）。 */
+    const TOKEN_URL_CLASSIC = 'https://github.com/settings/tokens/new?scopes=public_repo&description=dsh-skills-panel'
+    /** fine-grained 那条要手动点权限，所以只开入口、不预填。 */
+    const TOKEN_URL_FINE = 'https://github.com/settings/personal-access-tokens/new'
     /** 设置左栏：排在「专家」(20) 之后、「桌面控制」(62) 之前。 */
     const HUB_SETTINGS_ORDER = 25
     /** 左侧栏页面列表：与插件市场、上下文洞察同一层。 */
@@ -80,6 +84,11 @@ window.__ModuleLoader__.load({
       tokenSaved: '已保存，下一次检查就用新令牌。',
       tokenCleared: '已清除本机 token 文件。',
       tokenEnvAlso: '环境变量 {name} 里也有一个，但文件优先。',
+      tokenGetHint: '还没有令牌？',
+      tokenGetLink: '在 GitHub 生成一个',
+      tokenGetFine: 'fine-grained 版',
+      tokenGetTitle: '打开 GitHub 生成 classic token，public_repo 已预勾（只读公开仓库就够）',
+      tokenGetFineTitle: '打开 GitHub 生成 fine-grained token：Public repositories → Contents: Read',
     }
 
     const DICT_EN = {
@@ -142,6 +151,11 @@ window.__ModuleLoader__.load({
       tokenSaved: 'Saved. The next check uses the new token.',
       tokenCleared: 'Cleared the local token file.',
       tokenEnvAlso: 'A token is also set in {name}; the file wins.',
+      tokenGetHint: 'No token yet?',
+      tokenGetLink: 'Create one on GitHub',
+      tokenGetFine: 'fine-grained',
+      tokenGetTitle: 'Open GitHub to create a classic token with public_repo pre-selected (read-only is enough)',
+      tokenGetFineTitle: 'Open GitHub to create a fine-grained token: Public repositories → Contents: Read',
     }
 
     const interpolateOf = (dict, key, vars) => {
@@ -271,6 +285,9 @@ window.__ModuleLoader__.load({
 .dsh-token-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .dsh-token-row .dsh-input{flex:1 1 260px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
 .dsh-token-hint{font-size:12px;line-height:17px;color:var(--dsw-alias-label-tertiary)}
+.dsh-token-more{font-size:12px;color:var(--dsw-alias-label-tertiary)}
+.dsh-token-more a{color:var(--dsw-alias-link,var(--dsw-alias-brand-primary));text-decoration:none}
+.dsh-token-more a:hover{text-decoration:underline}
 .dsh-token-msg{font-size:12px;color:var(--dsw-alias-state-success-primary)}
 .dsh-token-msg-warn{color:var(--dsw-alias-state-warn-primary)}
 .dsh-foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--dsw-alias-label-tertiary)}
@@ -1112,6 +1129,34 @@ window.__ModuleLoader__.load({
                   },
                 },
                 t('tokenClose'),
+              ),
+            ),
+            h(
+              'div',
+              { className: 'dsh-token-more' },
+              h('span', null, `${t('tokenGetHint')} `),
+              h(
+                'a',
+                {
+                  className: 'dsh-token-link',
+                  href: TOKEN_URL_CLASSIC,
+                  target: '_blank',
+                  rel: 'noreferrer',
+                  title: t('tokenGetTitle'),
+                },
+                t('tokenGetLink'),
+              ),
+              h('span', null, ' · '),
+              h(
+                'a',
+                {
+                  className: 'dsh-token-link',
+                  href: TOKEN_URL_FINE,
+                  target: '_blank',
+                  rel: 'noreferrer',
+                  title: t('tokenGetFineTitle'),
+                },
+                t('tokenGetFine'),
               ),
             ),
             h('div', { className: 'dsh-token-hint' }, t('tokenHint')),
