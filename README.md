@@ -8,14 +8,20 @@ DSH「技能库」插件的源码仓库。只有一个入口：左侧栏「全�
 
 **别的机器 —— 装 Release 里的 tgz**
 
+每次发版都上传两个资产：带版本号的 `dsh-skills-panel-X.Y.Z.tgz`（钉版本用）和不带版本号的 `dsh-skills-panel.tgz`（跟着 latest 走）。
+
 ```powershell
+# 永远装最新一版
+dsh --profile desktop plugin add https://github.com/qiaoxingchong/dsh-skills-panel/releases/latest/download/dsh-skills-panel.tgz
+
+# 钉死某一版
 dsh --profile desktop plugin add https://github.com/qiaoxingchong/dsh-skills-panel/releases/download/v0.2.7/dsh-skills-panel-0.2.7.tgz
 ```
 
 仓库目前是私有，匿名拉不动。要么把仓库设成公开，要么用 gh 先把包下下来再本地装：
 
 ```powershell
-gh release download v0.2.7 -R qiaoxingchong/dsh-skills-panel -p '*.tgz' -D "$env:TEMP\dsh-skills-panel"
+gh release download v0.2.7 -R qiaoxingchong/dsh-skills-panel -p 'dsh-skills-panel-0.2.7.tgz' -D "$env:TEMP\dsh-skills-panel"
 dsh --profile desktop plugin add "$env:TEMP\dsh-skills-panel\dsh-skills-panel-0.2.7.tgz"
 ```
 
@@ -45,6 +51,9 @@ npm pack --pack-destination ..\SkillManagement-dist     # 2) 产出 dsh-skills-p
 git add -A; git commit -m "chore: 版本 X.Y.Z"; git push  # 3) 提交
 git tag vX.Y.Z; git push origin vX.Y.Z                   # 4) 打标签
 gh release create vX.Y.Z ..\SkillManagement-dist\dsh-skills-panel-X.Y.Z.tgz --title vX.Y.Z --notes "改了什么"
+# 5) 再传一份不带版本号的，让 latest/download/dsh-skills-panel.tgz 始终可用
+Copy-Item ..\SkillManagement-dist\dsh-skills-panel-X.Y.Z.tgz ..\SkillManagement-dist\dsh-skills-panel.tgz -Force
+gh release upload vX.Y.Z ..\SkillManagement-dist\dsh-skills-panel.tgz --clobber
 ```
 
 ## 目录
