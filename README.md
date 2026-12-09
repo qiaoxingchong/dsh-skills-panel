@@ -1,0 +1,60 @@
+# dsh-skills-panel 技能面板
+
+按来源仓库列出本机技能，检查上游新版，并可一键更新。三个入口，同一份数据：
+
+- **右侧栏页签**（窄版，聊天时快速看）：右侧栏 `+` 选「技能库」；
+- **设置 → 技能库**（宽表管理页）：排在「专家」之后；
+- **左侧栏全局面板**（宽表整页）：和「插件市场」「上下文洞察」同一层。
+
+三个入口都只是 slot 注册（`settings.section`、`main` + `sidebar.panellist`、`betterSidebar.registerTab`），不碰 DSH 本体：插件卸载，入口一起消失。
+
+## 用起来
+
+1. 打开右侧栏，点 `+` 选「技能」；
+2. 面板顶部 `62 个 · 0 个有新版 · 检查于 15:38` 就是工作台卡片那行副标题；
+3. 每个分组是一行 `▸ owner/repo · 数量`，右侧 GitHub 图标直接打开来源仓库，点分组名展开技能列表；每条技能是两行：第一行 `技能名 + 中文标题 + 状态`，第二行是中文描述（来源是侧置标签表，SKILL.md 一个字都不改），悬停还能看到完整的中文提示；
+4. 右上角圆形箭头 = 检查更新（GitHub API；免 token 每小时 60 次，带 token 5000 次，配置见下）；
+5. 有新版时底部出现「全部更新」，写入前先备份到 `~/.dsh/skills-panel/backup/<时间戳>/`。
+
+右侧栏页签可以在 **设置 → 侧边卡片** 里开/关（那页由 dsh-better-sidebar 提供）。
+
+> 工作台的右栏被工作台自己接管了：切到右栏的「dsh 面板」这一列，才是 DSH 原生右侧栏（本插件的页签在这里）。
+
+## 自检
+
+- 宿主侧：`GET /dsh-skills-panel/state?workspace=<路径>` 返回面板数据（加 `&scope=all` 连所有已注册工作区一起扫，宽表页用这个）；`POST /dsh-skills-panel/check` 联网检查（同一 workspace+scope 并发时只跑一个）；`POST /dsh-skills-panel/update` 更新；`POST /dsh-skills-panel/open` 打开备份目录 / 标签文件；`GET /dsh-skills-panel/info` 看 token 来源与剩余额度。
+- 客户端：页面加载后客户端会 `POST /dsh-skills-panel/hello` 一次，`GET /dsh-skills-panel/client` 能看到 `{ tab: true }` 就说明页签注册成功。
+- 写接口要求 `x-skills-panel: 1` 请求头（挡掉普通网页的跨站表单/简单请求），所以只能用本插件页面或带该头的脚本调用。
+
+## 数据从哪来
+
+- 技能目录：`~/.agents/skills`、`~/.dsh/skills`、`<工作区>/.dsh/skills`、`<工作区>/.agents/skills`
+- 来源仓库：`~/.agents/.skill-lock.json`（skill 安装器写的登记表，含 `source`、`skillPath`、`skillFolderHash`、`commit`）
+- 检查结果：`~/.dsh/skills-panel/status.json`（刷新页面后仍显示上次结论）
+
+## 能做什么 / 不能做什么
+
+- 检查：拿仓库 head 的递归文件树，比对登记表里的目录 hash；没有 hash 时退化为比对 commit。
+- 更新：按文件树把该目录下的文件从 GitHub 重新拉一遍，覆盖本地目录，并回写登记表（`commit` / `skillFolderHash` / `updatedAt`）。
+- 不做：本地改动检测、非 GitHub 来源、超过 2000 个文件的技能（会在面板里说明跳过原因）。
+- 没有登记来源的技能归到「本机」，只能看不能更新。
+
+## 配置
+
+- **GitHub 额度**：检查更新走 GitHub API，免登录每小时 60 次（一个仓库 2 次请求，11 个仓库就 22 次，点两下就用完了）。带 token 是每小时 5000 次。
+  - token 读取顺序：`GITHUB_TOKEN` → `GH_TOKEN` → `~/.dsh/skills-panel/token`（文件只取第一行）。
+  - 环境变量要在 **DSH 启动时**就在进程里才生效（`setx` / 用户环境变量改完要重启 DSH）；不想重启就往 token 文件里写，插件每次请求都会重新读，立即生效。
+  - 文件权限已收紧到当前用户（`icacls /inheritance:r`）。想换 token 直接覆盖这个文件即可。
+  - 查看当前用的是哪一路、还剩多少次：`GET /dsh-skills-panel/info` → `{ tokenSource: "env" | "file" | "none", rate: { limit, remaining } }`（不会回显 token 本身）。
+- **中文悬停提示（不改技能本体）**：读 `~/.dsh/skills-panel/labels.json`，结构是
+  `{ "labels": { "<slug>": { "name": "中文名", "description": "中文说明" } } }`（值也可以直接写一个中文字符串）。
+  - 只影响面板的悬停文本，SKILL.md / frontmatter 一个字节都不动，所以上游更新、`npx skills add` 重装都不会把它冲掉；反过来重装也不影响标签。
+  - 加新技能后往这个文件里补一条即可，宿主每次读状态都会重新读文件（5 秒缓存），点面板刷新就能看到。
+  - 没有条目时：frontmatter 的 description 本身是中文就用它，否则回落到英文说明。
+  - 译名不合口味直接改文件；`name` 可以留空，只写 `description`。
+- **新技能自动补中文**：点面板右上角的检查（`POST /dsh-skills-panel/check`）时，宿主会先找出「没有中文标签、frontmatter 描述也不是中文」的技能，用**当前 profile 的默认模型**翻一批（每次最多 25 个），写回 `labels.json`，面板底部会提示「已自动补 N 条中文标签」。
+  - 模型来自 `agentDefaultModel.currentSelection()`（本机是 `dsh-opencode-go/deepseek-v4.1-flash`），走宿主 `llm` 服务，不额外配 key；只翻缺的那几条，翻过的不会重复花钱。
+  - 翻译失败不影响检查结果：状态照常更新，提示里会写「自动翻译失败：原因」，下次再点继续。
+  - 只想翻译、不联网检查：`POST /dsh-skills-panel/translate`（同样要 `x-skills-panel: 1`）。
+  - 手工改过的译名不会被覆盖：已有条目的 slug 不会出现在待翻列表里。
+- 依赖 dsh-better-sidebar：页签走它的 `ctx.betterSidebar.registerTab`；没装这个插件就什么都不显示（控制台会有一行提示）。
