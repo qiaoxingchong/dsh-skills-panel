@@ -10,6 +10,7 @@
 ## Consequences
 
 - 插件源码在 `E:/DeepSeekWork/dsh-skills-panel`，自己一个 git 仓库；DSH 通过 `link:` 加载它，改完重启即生效。
+  - 2026-12 更新：源码已搬进本仓库根目录，`link:` 改为 `E:/SkillManagement`，见 [ADR 0002](0002-plugin-source-lives-here.md)。
 - 宽表页用 `scope=all` 扫描「用户级 + 所有已注册工作区」的技能；右栏窄版仍只看当前工作区。
 - 检查更新在宿主侧单飞：同一 (workspace, scope) 的并发请求共享一次 GitHub 检查，三处入口不会互相烧额度。
 - 三个入口的 UI 共用同一个 `HubPage` 组件和同一套 CSS，只有布局宽度不同。

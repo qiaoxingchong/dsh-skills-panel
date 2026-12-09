@@ -84,7 +84,7 @@ const walk = (node) => {
   }
 }
 
-const tree = tab.component({ scope: { sessionId: 's1', cwd: 'E:\\DeepSeekWork' }, visible: true })
+const tree = tab.component({ scope: { sessionId: 's1', cwd: 'E:\\SkillManagement' }, visible: true })
 walk(tree)
 
 const joined = text.join(' | ')

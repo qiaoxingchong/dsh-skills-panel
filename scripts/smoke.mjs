@@ -49,7 +49,7 @@ function call(fullPath, { method = 'GET', body } = {}) {
 }
 
 const which = process.argv[2] ?? 'state'
-const workspace = process.argv[3] ?? 'E:\\DeepSeekWork'
+const workspace = process.argv[3] ?? 'E:\\SkillManagement'
 
 if (which === 'state') {
   const answer = await call(`/dsh-skills-panel/state?workspace=${encodeURIComponent(workspace)}`)
