@@ -24,7 +24,7 @@ dsh --profile desktop plugin add https://github.com/qiaoxingchong/dsh-skills-pan
 
 ```jsonc
 // ~/.dsh/profiles/desktop/package.json：link: 指向你 clone 下来的目录
-"dsh-skills-panel": "link:E:/SkillManagement"
+"dsh-skills-panel": "link:/path/to/SkillManagement"
 ```
 
 改完 `index.js` / `client.js`，重启 DSH 即生效（客户端 bundle 不会热更）。
