@@ -1,0 +1,29 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: 语法与清单
+        run: |
+          node --check index.js
+          node --check client.js
+          node -e "JSON.parse(require('node:fs').readFileSync('package.json','utf8'))"
+
+      - name: 会打包进 npm 的文件
+        run: npm pack --dry-run
+
+      - name: 客户端自检（宽表页面）
+        run: node scripts/hub-smoke.mjs
