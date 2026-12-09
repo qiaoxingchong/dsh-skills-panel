@@ -18,17 +18,12 @@ dsh --profile desktop plugin add https://github.com/qiaoxingchong/dsh-skills-pan
 dsh --profile desktop plugin add https://github.com/qiaoxingchong/dsh-skills-panel/releases/download/v0.2.7/dsh-skills-panel-0.2.7.tgz
 ```
 
-仓库目前是私有，匿名拉不动。要么把仓库设成公开，要么用 gh 先把包下下来再本地装：
-
-```powershell
-gh release download v0.2.7 -R qiaoxingchong/dsh-skills-panel -p 'dsh-skills-panel-0.2.7.tgz' -D "$env:TEMP\dsh-skills-panel"
-dsh --profile desktop plugin add "$env:TEMP\dsh-skills-panel\dsh-skills-panel-0.2.7.tgz"
-```
+两个地址都能匿名下载，不需要 token。
 
 **本机开发 —— 直接指向源码目录**
 
 ```jsonc
-// ~/.dsh/profiles/desktop/package.json
+// ~/.dsh/profiles/desktop/package.json：link: 指向你 clone 下来的目录
 "dsh-skills-panel": "link:E:/SkillManagement"
 ```
 
@@ -67,7 +62,7 @@ gh release upload vX.Y.Z ..\SkillManagement-dist\dsh-skills-panel.tgz --clobber
 | [scripts/smoke.mjs](scripts/smoke.mjs) · [scripts/hub-smoke.mjs](scripts/hub-smoke.mjs) | 离线自检：宿主接口 / 宽表页面（列表、令牌展开态、旧宿主），[state.sample.json](scripts/state.sample.json) 是状态种子 |
 | `docs/` | [插件使用与配置说明](docs/plugin-readme.md)、`docs/adr/` |
 
-技能快照**不在**本仓库：在 `E:\SkillManagement.snapshot`（独立 git 仓库，见 [ADR 0003](docs/adr/0003-snapshot-out-of-plugin-repo.md)）。
+本仓库只放插件代码。技能快照不随这里分发：它是本机另一份独立的 git 仓库，用来对比升级前后的差异，见 [ADR 0003](docs/adr/0003-snapshot-out-of-plugin-repo.md)。
 
 ## 开发
 
@@ -109,11 +104,11 @@ node scripts/hub-smoke.mjs     # 客户端：假 React 渲染宽表页面，走�
 
 ## 相关仓库
 
-| 仓库 | 作用 |
+| 仓库 / 分支 | 作用 |
 | --- | --- |
-| `E:\SkillManagement`（本仓库） | 插件源码；DSH 用 `link:` 加载 |
-| [qiaoxingchong/dsh-skills-panel](https://github.com/qiaoxingchong/dsh-skills-panel)（私有） | 本仓库的远端：`main` 是插件代码，`plugin-source` 是旧仓库历史 |
-| `E:\SkillManagement.snapshot` | 面板里 61 个技能的只读快照 + 面板数据快照，由其中的 `scripts/sync-panel.ps1` 生成 |
+| 本仓库 `main` | 插件源码。本机用 `link:` 挂进 profile，别的机器装 Release 里的 tgz |
+| 本仓库 `plugin-source` | 旧仓库（`E:/DeepSeekWork/dsh-skills-panel`）那一份历史，只有 1 个 commit |
+| 技能快照（本机另一份独立 git 仓库，未发布） | 面板里 61 个技能的只读快照 + 面板数据快照，由那边的 `scripts/sync-panel.ps1` 生成 |
 
 ## 历史
 
