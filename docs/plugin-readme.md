@@ -14,7 +14,7 @@
 2. 面板顶部 `62 个 · 0 个有新版 · 检查于 15:38` 就是工作台卡片那行副标题；
 3. 每个分组是一行 `▸ owner/repo · 数量`，右侧 GitHub 图标直接打开来源仓库，点分组名展开技能列表；每条技能是两行：第一行 `技能名 + 中文标题 + 状态`，第二行是中文描述（来源是侧置标签表，SKILL.md 一个字都不改），悬停还能看到完整的中文提示；
 4. 右上角圆形箭头 = 检查更新（GitHub API；免 token 每小时 60 次，带 token 5000 次）；签名右边的「GitHub 令牌」按钮可以就地填 token，见下；
-5. 有新版时底部出现「全部更新」，写入前先备份到 `~/.dsh/skills-panel/backup/<时间戳>/`。
+5. 有新版时底部出现「全部更新」，直接覆盖本地技能目录——不再留旧版备份（要回退就去 GitHub 上拉那次 commit）。
 
 右侧栏页签可以在 **设置 → 侧边卡片** 里开/关（那页由 dsh-better-sidebar 提供）。
 
@@ -22,7 +22,7 @@
 
 ## 自检
 
-- 宿主侧：`GET /dsh-skills-panel/state?workspace=<路径>` 返回面板数据（加 `&scope=all` 连所有已注册工作区一起扫，宽表页用这个）；`POST /dsh-skills-panel/check` 联网检查（同一 workspace+scope 并发时只跑一个）；`POST /dsh-skills-panel/update` 更新；`POST /dsh-skills-panel/open` 打开备份目录 / 标签文件；`GET /dsh-skills-panel/info` 看 token 来源与剩余额度；`POST /dsh-skills-panel/token` 写/清除 GitHub 令牌。
+- 宿主侧：`GET /dsh-skills-panel/state?workspace=<路径>` 返回面板数据（加 `&scope=all` 连所有已注册工作区一起扫，宽表页用这个）；`POST /dsh-skills-panel/check` 联网检查（同一 workspace+scope 并发时只跑一个）；`POST /dsh-skills-panel/update` 更新；`POST /dsh-skills-panel/open`（body `{"target":"labels"}`）用记事本打开标签文件；`GET /dsh-skills-panel/info` 看 token 来源与剩余额度；`POST /dsh-skills-panel/token` 写/清除 GitHub 令牌。
 - 客户端：页面加载后客户端会 `POST /dsh-skills-panel/hello` 一次，`GET /dsh-skills-panel/client` 能看到 `{ tab: true }` 就说明页签注册成功。
 - 写接口要求 `x-skills-panel: 1` 请求头（挡掉普通网页的跨站表单/简单请求），所以只能用本插件页面或带该头的脚本调用。
 

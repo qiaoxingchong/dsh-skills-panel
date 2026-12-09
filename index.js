@@ -8,7 +8,7 @@
  * No dependency on the workbench: the Client half is a better-sidebar tab.
  */
 import { execFileSync, spawn } from 'node:child_process'
-import { chmodSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
 
@@ -328,29 +328,39 @@ function writeClientNote(home, value) {
   }
 }
 
-/** Open the backup folder or the label table with the platform's own handler. */
+/**
+ * Hand the label table to a text editor.
+ *
+ * It used to go through `cmd /c start <file>`, which opens nothing here: this machine has no
+ * association for `.json` (`assoc .json` answers "File association not found"), so `start`
+ * can only raise the "how do you want to open this" chooser — and a detached, hidden process
+ * swallows even that. Notepad is always present and is what editing this side-car file needs,
+ * so the window appears the moment the button is pressed.
+ */
 function openTarget(home, target) {
+  if (target !== 'labels') throw new Error('unknown-target')
   const panelDir = join(home, '.dsh', 'skills-panel')
-  if (target === 'backup') {
-    const dir = join(panelDir, 'backup')
-    mkdirSync(dir, { recursive: true })
-    spawn('explorer', [dir], { detached: true, stdio: 'ignore' }).unref()
-    return dir
+  const path = join(panelDir, 'labels.json')
+  if (!existsSync(path)) {
+    mkdirSync(panelDir, { recursive: true })
+    writeFileSync(path, `${JSON.stringify({ version: 1, labels: {} }, null, 2)}\n`, 'utf8')
   }
-  if (target === 'labels') {
-    const path = join(panelDir, 'labels.json')
-    if (!existsSync(path)) {
-      mkdirSync(panelDir, { recursive: true })
-      writeFileSync(
-        path,
-        `${JSON.stringify({ version: 1, labels: {} }, null, 2)}\n`,
-        'utf8',
-      )
+  const fallback = () => {
+    try {
+      spawn('explorer', [path], { detached: true, stdio: 'ignore' }).unref()
+    } catch (error) {
+      log(`cannot open ${path}: ${error?.message ?? error}`)
     }
-    spawn('cmd', ['/c', 'start', '', path], { detached: true, stdio: 'ignore', windowsHide: true }).unref()
-    return path
   }
-  throw new Error('unknown-target')
+  try {
+    // `error` fires asynchronously when the editor binary is missing, hence the fallback there.
+    const child = spawn('notepad', [path], { detached: true, stdio: 'ignore' })
+    child.on('error', fallback)
+    child.unref()
+  } catch {
+    fallback()
+  }
+  return path
 }
 
 function readStatusCache(home) {
@@ -836,10 +846,6 @@ async function checkAll(ctx, home, workspace, options) {
 
 /* ── one-click update from the GitHub repo ──────────────────────────── */
 
-function stampOf() {
-  return new Date().toISOString().replace(/[:.]/g, '-')
-}
-
 /**
  * One blob body from the GitHub JSON answer. An empty file is normal (git's
  * e69de29 blob, size 0, `content: ""`); `encoding: "none"` is GitHub refusing
@@ -887,7 +893,6 @@ async function applyUpdates(home, workspace, slugs, scope) {
     wanted.size === 0
       ? scan.skills.filter((skill) => textOf(record(statusCache.statuses[skill.slug])['status']) === 'stale')
       : scan.skills.filter((skill) => wanted.has(skill.slug))
-  const backupAt = join(home, '.dsh', 'skills-panel', 'backup', stampOf())
   const cache = new Map()
   const changed = []
   const skipped = []
@@ -945,7 +950,6 @@ async function applyUpdates(home, workspace, slugs, scope) {
     }
     const blobs = fetched
     try {
-      if (existsSync(skill.dir)) cpSync(skill.dir, join(backupAt, skill.slug), { recursive: true })
       for (const blob of blobs) {
         const target = join(skill.dir, blob.rel)
         mkdirSync(dirname(target), { recursive: true })
@@ -984,13 +988,11 @@ async function applyUpdates(home, workspace, slugs, scope) {
   const parts = []
   parts.push(changed.length === 0 ? '没有更新任何技能' : `更新了 ${changed.length} 个：${changed.join('、')}`)
   if (skipped.length > 0) parts.push(`没动的 ${skipped.length} 个：${skipped.map((one) => `${one.slug}（${one.why}）`).join('；')}`)
-  if (changed.length > 0) parts.push(`旧版备份在 ${backupAt}`)
   return {
     ok: changed.length > 0,
     text: parts.join('。'),
     changed,
     skipped,
-    backupAt: changed.length > 0 ? backupAt : '',
     state: buildState(home, workspace, scope),
   }
 }
@@ -1185,8 +1187,8 @@ export function apply(ctx) {
         sendJson(res, 200, { ok: true })
       },
     ],
-    // Two maintenance doors the page offers: the backup folder and the label table. Both are
-    // files on this machine, so the host opens them with the desktop's own handler.
+    // The one maintenance door the page offers: the label table. It is a file on this machine,
+    // so the host opens it with a desktop editor.
     [
       `${BASE}/open`,
       async (req, res) => {

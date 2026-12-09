@@ -15,7 +15,7 @@ DSH 通过 profile 的 `link:` 直接加载本目录，不需要发布 npm 包�
 
 | 路径 | 内容 |
 | --- | --- |
-| [index.js](index.js) | 宿主侧：扫描技能目录（`~/.agents/skills`、`~/.dsh/skills`、工作区同名目录）、读 `.skill-lock.json`、GitHub 检查更新、更新前备份、HTTP 接口 |
+| [index.js](index.js) | 宿主侧：扫描技能目录（`~/.agents/skills`、`~/.dsh/skills`、工作区同名目录）、读 `.skill-lock.json`、GitHub 检查更新、更新技能、HTTP 接口 |
 | [client.js](client.js) | 客户端：三个入口的 UI（`HubPage` 宽表 + `Panel` 窄版 + 全部 CSS / 中文文案） |
 | [package.json](package.json) · [cordis.patch.yml](cordis.patch.yml) | 插件清单：bundle patch、client 注入、exports |
 | `locale/` | 插件名与描述的 i18n |
@@ -51,8 +51,8 @@ node scripts/hub-smoke.mjs     # 客户端：假 React 渲染设置页宽表（�
 | --- | --- |
 | `GET /dsh-skills-panel/state?workspace=<路径>[&scope=all]` | 面板数据（技能清单 + 中文标签 + 上次检查结论） |
 | `POST /dsh-skills-panel/check` | 联网检查上游新版（同一 workspace+scope 并发只跑一次） |
-| `POST /dsh-skills-panel/update` | 更新技能（先备份到 `~/.dsh/skills-panel/backup/<时间戳>/`） |
-| `POST /dsh-skills-panel/open` | 打开备份目录 / 标签文件 |
+| `POST /dsh-skills-panel/update` | 更新技能（直接覆盖本地目录，不留旧版备份） |
+| `POST /dsh-skills-panel/open` | 用记事本打开标签文件 `labels.json` |
 | `GET /dsh-skills-panel/info` | GitHub token 来源与剩余额度（不回显 token） |
 | `POST /dsh-skills-panel/token` | 写 / 清除 `~/.dsh/skills-panel/token`（空串 = 清除），返回新的来源与额度 |
 | `POST /dsh-skills-panel/hello` · `GET .../client` | 客户端注册自检 |
