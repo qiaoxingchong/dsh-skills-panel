@@ -51,7 +51,9 @@ face.apply({
 })
 
 // HubPage's useState order: data, phase, error, checking, updating, confirming, note,
-// tokenOpen, tokenInfo, tokenDraft, tokenBusy, tokenMsg, tokenMsgWarn, query, repo.
+// tokenOpen, tokenInfo, tokenDraft, tokenBusy, tokenMsg, tokenMsgWarn, query, repo, state,
+// room. The last two fall through to their own seeds ('' and 0 = "not measured yet"), which is
+// what the offline render wants: the measured page height only exists in a real browser.
 const HUB_BASE = [state, 'ready', '', false, false, false, '']
 const HUB_TAIL = [false, null, '', false, '', false, '', '']
 

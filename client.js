@@ -247,7 +247,7 @@ window.__ModuleLoader__.load({
 .dsp-note-error{color:var(--dsw-alias-state-error-primary)}
 .dsp-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;flex:1 1 auto;padding:24px 16px;color:var(--dsw-alias-label-secondary);text-align:center;font-size:12px}
 /* 技能库：设置页与左侧栏全局页共用的宽视图 */
-.dsh-root{box-sizing:border-box;display:flex;flex-direction:column;gap:12px;height:100%;min-height:0;padding:20px 24px 32px;overflow-y:auto;color:var(--dsw-alias-label-primary)}
+.dsh-root{box-sizing:border-box;display:flex;flex-direction:column;gap:12px;height:100%;min-height:0;padding:20px 24px 32px;overflow:hidden;color:var(--dsw-alias-label-primary)}
 .dsh-head{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap}
 .dsh-titles{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:4px}
 .dsh-title{margin:0;font-size:20px;line-height:28px;font-weight:600;letter-spacing:-.2px}
@@ -257,7 +257,9 @@ window.__ModuleLoader__.load({
 .dsh-input,.dsh-select{box-sizing:border-box;height:30px;padding:0 10px;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary);font:inherit;font-size:13px}
 .dsh-input{flex:1 1 220px;min-width:160px}
 .dsh-meta{margin-left:auto;font-size:12px;color:var(--dsw-alias-label-tertiary);white-space:nowrap}
-.dsh-card{border:1px solid var(--dsw-alias-border-l1);border-radius:12px;background:var(--dsw-alias-bg-layer-2);overflow:hidden}
+/* The list is the scroller, not the page: the head, the filters and the footer stay put
+   while rows scroll under the sticky header. */
+.dsh-card{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;border:1px solid var(--dsw-alias-border-l1);border-radius:12px;background:var(--dsw-alias-bg-layer-2)}
 .dsh-table{width:100%;border-collapse:collapse;font-size:13px}
 .dsh-th{position:sticky;top:0;z-index:1;background:var(--dsw-alias-bg-layer-3,var(--dsw-alias-bg-layer-2));text-align:left;font-weight:500;font-size:12px;color:var(--dsw-alias-label-secondary);padding:9px 12px;border-bottom:1px solid var(--dsw-alias-border-l1);white-space:nowrap}
 .dsh-td{padding:9px 12px;border-bottom:1px solid var(--dsw-alias-border-l1);vertical-align:top}
@@ -290,7 +292,7 @@ window.__ModuleLoader__.load({
 .dsh-token-more a:hover{text-decoration:underline}
 .dsh-token-msg{font-size:12px;color:var(--dsw-alias-state-success-primary)}
 .dsh-token-msg-warn{color:var(--dsw-alias-state-warn-primary)}
-.dsh-foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--dsw-alias-label-tertiary)}
+.dsh-foot{flex:none;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--dsw-alias-label-tertiary)}
 .dsh-link{color:var(--dsw-alias-link,var(--dsw-alias-label-secondary));text-decoration:none}
 .dsh-link:hover{text-decoration:underline}
 `
@@ -765,12 +767,50 @@ window.__ModuleLoader__.load({
       const [query, setQuery] = useState('')
       const [repo, setRepo] = useState('')
       const [state, setState] = useState('')
+      const [room, setRoom] = useState(0)
       const alive = useRef(true)
+      const rootRef = useRef(null)
 
       useEffect(() => {
         alive.current = true
         return () => {
           alive.current = false
+        }
+      }, [])
+
+      // How much of the page is actually on screen. The host mounts this view in two very
+      // different boxes: the settings panel hands down a definite height (`height:100%` means
+      // something there), while the left panel page drops the view into an auto-height wrapper
+      // where `height:100%` silently means "as tall as the content" — the table then ran past
+      // the window edge with nothing to scroll. Measuring the clipping box we live in makes both
+      // ends the same: the page stops at the visible edge and the card, not the page, scrolls.
+      useEffect(() => {
+        const el = rootRef.current
+        if (el === null || typeof ResizeObserver === 'undefined' || typeof window === 'undefined') return undefined
+        const fit = () => {
+          const rect = el.getBoundingClientRect()
+          let node = el.parentElement
+          while (node !== null) {
+            const style = window.getComputedStyle(node)
+            if (style.overflowY !== 'visible' || style.overflowX !== 'visible') break
+            node = node.parentElement
+          }
+          const edge =
+            node === null
+              ? window.innerHeight
+              : node.getBoundingClientRect().bottom - (Number.parseFloat(window.getComputedStyle(node).paddingBottom) || 0)
+          const next = Math.floor(edge - rect.top)
+          if (next < 160) return
+          setRoom((old) => (Math.abs(old - next) <= 2 ? old : next))
+        }
+        fit()
+        const observer = new ResizeObserver(fit)
+        observer.observe(el)
+        if (el.parentElement !== null) observer.observe(el.parentElement)
+        window.addEventListener('resize', fit)
+        return () => {
+          observer.disconnect()
+          window.removeEventListener('resize', fit)
         }
       }, [])
 
@@ -1284,7 +1324,7 @@ window.__ModuleLoader__.load({
 
       return h(
         'div',
-        { className: 'dsh-root' },
+        { className: 'dsh-root', ref: rootRef, style: room === 0 ? undefined : { height: `${room}px` } },
         h('style', null, CSS),
         header,
         filters,
