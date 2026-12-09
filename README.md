@@ -67,6 +67,7 @@ node scripts/hub-smoke.mjs     # 客户端：假 React 渲染宽表页面，走�
 | 仓库 | 作用 |
 | --- | --- |
 | `E:\SkillManagement`（本仓库） | 插件源码；DSH 用 `link:` 加载 |
+| [qiaoxingchong/dsh-skills-panel](https://github.com/qiaoxingchong/dsh-skills-panel)（私有） | 本仓库的远端：`main` 是插件代码，`plugin-source` 是旧仓库历史 |
 | `E:\SkillManagement.snapshot` | 面板里 61 个技能的只读快照 + 面板数据快照，由其中的 `scripts/sync-panel.ps1` 生成 |
 
 ## 历史
