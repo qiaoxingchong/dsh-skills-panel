@@ -14,6 +14,6 @@
 ## Consequences
 
 - 重跑 `scripts/sync-panel.ps1` 要在 `E:\SkillManagement.snapshot` 里跑（它按脚本位置推根目录），`-Commit` 也只提交那个仓库。
-- 本仓库历史里仍保留旧快照（`git show <搬迁前的 commit>:skills/...` 可取），但要按目录翻历史得去快照仓库。
+- 搬家当时本仓库历史里还留着旧快照（`git show <搬迁前的 commit>:skills/...` 能翻）。2026-12 仓库转公开时重写历史，`skills/`、`panel/`、`SKILLS.md` 已从所有提交中删除，这条路径不再有效；要翻历史得去快照仓库。
 - 面板和 DSH 都不受影响：宿主读的是 `~/.agents/skills`、`~/.dsh/skills` 和工作区同名目录，跟仓库无关。
 - 两个仓库交付节奏不同：插件改动随代码评审走，快照刷新是"想起来就同步一次"。

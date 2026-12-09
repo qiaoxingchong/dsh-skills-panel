@@ -114,7 +114,7 @@ node scripts/hub-smoke.mjs     # 客户端：假 React 渲染宽表页面，走�
 
 插件源码原先在 `E:/DeepSeekWork/dsh-skills-panel`（独立 git 仓库，历史上只有 1 个 commit），2026-12 搬进本仓库，历史保存在分支 `plugin-source`。原因与取舍见 [ADR 0002](docs/adr/0002-plugin-source-lives-here.md)。
 
-技能快照原先也放在本仓库（`skills/`，43 MB / 2700+ 文件），同月搬去独立仓库，理由见 [ADR 0003](docs/adr/0003-snapshot-out-of-plugin-repo.md)；旧快照仍留在本仓库历史里，随时可以翻。
+技能快照原先也放在本仓库（`skills/`，43 MB / 2700+ 文件），同月搬去独立仓库，理由见 [ADR 0003](docs/adr/0003-snapshot-out-of-plugin-repo.md)。2026-12 仓库转公开时重写了历史，把 `skills/`、`panel/`、`SKILLS.md` 从所有提交里删干净，所以这份仓库（包括它的历史）不会再带任何第三方技能副本。
 
 ## 注意
 
