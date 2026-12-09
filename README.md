@@ -2,22 +2,25 @@
 
 DSH「技能库」插件：在左侧栏「全局面板」里按来源仓库列出本机技能、检查上游新版并一键更新。只有一个入口（设置页与右侧栏页签已按需求移除，见 [ADR 0005](docs/adr/0005-left-panel-only.md)）。
 
-**GitHub 是主仓库**，代码、历史、Issue、CI 都在这儿；npm 包 `@qiaoxingchong/dsh-skills-panel` 是发给用户装的渠道，Release 里的 tgz 是它的备用形态。本机用 profile 的 `link:` 直接指向 clone 下来的目录，改完重启即生效。
+**GitHub 是主仓库**，代码、历史、Issue、CI 都在这儿。装它不用 npm 账号：插件页填 `github:qiaoxingchong/dsh-skills-panel`，或者用 Release 里的 tgz。npm 包 `@qiaoxingchong/dsh-skills-panel` 等有账号再发，是更省流量、能钉版本号的形态。本机用 profile 的 `link:` 直接指向 clone 下来的目录，改完重启即生效。
 
 ## 安装
 
-> npm 包还没首次发布，现在先用下面的 Release tgz 或源码安装；发布之后这里的那条才会生效。
+**DSH 桌面版**：应用里的 **插件 → 添加插件**，填 `github:qiaoxingchong/dsh-skills-panel`。公开仓库，不需要任何凭据。装完**完全退出 DSH 再打开**，在 **插件 → 已安装** 里确认已启用。
 
-**DSH 桌面版**：应用里的 **插件 → 添加插件**，填 `@qiaoxingchong/dsh-skills-panel`。装完**完全退出 DSH 再打开**，在 **插件 → 已安装** 里确认已启用。
-
-**自己跑的 DSH Web / 别的 profile**（`dsh plugin` 只是把参数转给 profile 里的 pnpm）：
+**自己跑的 DSH Web / 别的 profile**（`dsh plugin` 只是把参数转给 profile 里的 pnpm，git 规格它也认）：
 
 ```powershell
-dsh plugin --profile web add @qiaoxingchong/dsh-skills-panel
+dsh plugin --profile web add github:qiaoxingchong/dsh-skills-panel
+# 钉死某一版：github:qiaoxingchong/dsh-skills-panel#v0.2.7
 # 桌面版的 desktop profile 由应用管理，别用命令装，走上面的插件页
 ```
 
-**不想用 npm —— 装 Release 里的 tgz**
+这个规格装的是仓库当前 HEAD 的整包（含 docs），实测 `pnpm add github:...` 12 秒装好 `@qiaoxingchong/dsh-skills-panel@0.2.7`。
+
+**npm 包**（`@qiaoxingchong/dsh-skills-panel`）还没发布：要先有 npm 账号。发布之后 `插件 → 添加插件` 也可以直接填包名，命令是 `dsh plugin --profile web add @qiaoxingchong/dsh-skills-panel`。
+
+**装 Release 里的 tgz（离线/内网也行）**
 
 每次发版挂两个资产：带版本号的（钉版本用）和不带版本号的（跟着 latest 走），两个都能匿名下载。
 
@@ -41,8 +44,8 @@ git clone https://github.com/qiaoxingchong/dsh-skills-panel.git
 **升级 / 卸载**
 
 ```powershell
-dsh plugin --profile web add @qiaoxingchong/dsh-skills-panel   # 升级 = 再 add 一次
-dsh plugin --profile web remove @qiaoxingchong/dsh-skills-panel # 卸载
+dsh plugin --profile web add github:qiaoxingchong/dsh-skills-panel   # 升级 = 再 add 一次
+dsh plugin --profile web remove @qiaoxingchong/dsh-skills-panel      # 卸载
 ```
 
 装完重启 DSH：宿主启动时会 reconcile，把带 `dsh.bundle` 的依赖自动写进 `dsh.profile.bundles`，不用手改清单。装的是哪一版，看 `GET /dsh-skills-panel/info` 返回的 `version`。
