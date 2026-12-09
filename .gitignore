@@ -5,5 +5,9 @@ desktop.ini
 *.tmp
 *.log
 
+# 插件开发
+node_modules/
+*.bak
+
 # 本机临时文件
 .tmp/

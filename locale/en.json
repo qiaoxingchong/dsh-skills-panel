@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Skills panel",
+    "description": "Lists local skills grouped by the GitHub repo they came from, checks for upstream updates, and updates them with a backup."
+  }
+}

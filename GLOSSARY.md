@@ -1,8 +1,16 @@
 # SkillManagement
 
-这个仓库镜像本机安装的技能（按来源仓库分目录），并承载「技能库」这个管理面的插件源码。
+这个仓库是「技能库」插件（`dsh-skills-panel`）的源码主仓库，同时保存本机技能的只读快照（按来源仓库分目录）。
 
 ## Language
+
+**插件源码（Plugin source）**：
+本仓库根目录的 `index.js`（宿主侧）、`client.js`（三个入口的 UI）、`package.json`、`cordis.patch.yml`、`locale/`。DSH 通过 profile 的 `link:` 直接加载这个目录。
+_Avoid_: 插件代码、插件包
+
+**技能快照（Skill snapshot）**：
+`skills/<owner__repo>/<slug>/` 里那份本机技能的只读拷贝，由 `scripts/sync-panel.ps1` 重建。不是安装目录，改它不影响面板。
+_Avoid_: 技能仓库、技能源
 
 **技能（Skill）**：
 一个含 `SKILL.md` 的目录，按需加载进对话的指令集；它有**来源仓库**和**位置**两个属性。

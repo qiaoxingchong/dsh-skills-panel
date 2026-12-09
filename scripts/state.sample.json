@@ -1,0 +1,771 @@
+{
+  "ok": true,
+  "roots": [
+    "C:\\Users\\Administrator\\.agents\\skills",
+    "C:\\Users\\Administrator\\.dsh\\skills"
+  ],
+  "total": 61,
+  "updates": 0,
+  "checkedAt": "2026-11-28T08:31:36.228Z",
+  "groups": [
+    {
+      "key": "repo:mattpocock/skills",
+      "label": "mattpocock/skills",
+      "repoUrl": "https://github.com/mattpocock/skills",
+      "count": 38,
+      "items": [
+        {
+          "slug": "ask-matt",
+          "summary": "Ask which skill or flow fits your situation. A…",
+          "version": "",
+          "status": "fresh",
+          "zh": {
+            "name": "技能路由",
+            "description": "不知道用哪个技能时问它：本仓库技能的总入口",
+            "source": "labels"
+          }
+        },
+        {
+          "slug": "chief-of-staff",
+          "summary": "Delegate the work to fresh subagents and remem…",
+          "version": "",
+          "status": "fresh",
+          "zh": {
+            "name": "参谋长",
+            "description": "把活派给新子代理，并把经验写进带日期的 wiki，下次接着干",
+            "source": "labels"
+          }
+        },
+        {
+          "slug": "claude-handoff",
+          "summary": "Hand the current conversation off to a fresh b…",
+          "version": "",
+          "status": "fresh",
+          "zh": {
+            "name": "交接新代理",
+            "description": "把当前对话交给一个立刻接手的新后台代理",
+            "source": "labels"
+          }
+        },
+        {
+          "slug": "code-review",
+          "summary": "Review the changes since a fixed point (commit…",
+          "version": "",
+          "status": "fresh",
+          "zh": {
+            "name": "代码评审",
+            "description": "从某个基点起，按「仓库规范」和「需求规格」两条线并行评审改动",
+            "source": "labels"
+          }
+        },
+        {
+          "slug": "codebase-design",
+          "summary": "Shared vocabulary for designing deep modules. …",
+          "version": "",
+          "status": "fresh",
+          "zh": {
+            "name": "深模块设计",
+            "description": "设计深模块与接口、找准接缝，让代码更好测、更好让代理读懂",
+            "source": "labels"
+          }
+        },
+        {
+          "slug": "diagnosing-bugs",
+          "summary": "Diagnosis loop for hard bugs and performance r…",
+          "version": "",
+          "status": "fresh",
+          "zh": {
+            "name": "疑难诊断",
+            "description": "硬 bug 与性能回归的诊断循环",
+            "source": "labels"
+          }
+        },
+        {
+          "slug": "domain-modeling",
+          "summary": "Build and sharpen a project's domain model. Us…",
+          "version": "",
+          "status": "fresh",
+          "zh": {
+            "name": "领域建模",
+            "description": "建立并打磨领域模型、术语表 GLOSSARY 与 ADR",
+            "source": "labels"
+          }
+        },
+        {
+          "slug": "git-guardrails-claude-code",
+          "summary": "Set up Claude Code hooks to block dangerous gi…",
+          "version": "",
+          "status": "fresh",
+          "zh": {
+            "name": "Git 护栏",
+            "description": "给 Claude Code 装钩子，危险 git 命令（push、reset --hard 等）执行前拦下",
+            "source": "labels"
+          }
+        },
+        {
+          "slug": "grill-me",
+          "summary": "A relentless interview to sharpen a plan or de…",
+          "version": "",
+          "status": "fresh",
+          "zh": {
+            "name": "拷问",
+            "description": "毫不留情地追问，把方案或设计逼清楚",
+            "source": "labels"
+          }
+        },
+        {
+          "slug": "grill-with-docs",
+          "summary": "A relentless interview to sharpen a plan or de…",
+          "version": "",
+          "status": "fresh",
+          "zh": {
+            "name": "拷问并落文档",
+            "description": "边追问边产出 ADR 和术语表",
+            "source": "labels"
+          }
+        },
+        {
+          "slug": "grilling",
+          "summary": "Grill the user relentlessly about a plan, deci…",
+          "version": "",
+          "status": "fresh",
+          "zh": {
+            "name": "逼问",
+            "description": "对方案、决定或想法做压力测试式追问",
+            "source": "labels"
+          }
+        },
+        {
+          "slug": "handoff",
+          "summary": "Compact the current conversation into a handof…",
+          "version": "",
+          "status": "fresh",
+          "zh": {
+            "name": "交接文档",
+            "description": "把当前对话压成一份交接文档，给下一个代理接手",
+            "source": "labels"
+          }
+        },
+        {
+          "slug": "implement",
+          "summary": "Implement a piece of work based on a spec or s…",
+          "version": "",
+          "status": "fresh",
+          "zh": {
+            "name": "实施",
+            "description": "按一份规格或票据清单把活干出来",
+            "source": "labels"
+          }
+        },
+        {
+          "slug": "implement-spec",
+          "summary": "Implement the result of /to-spec and /to-ticke…",
+          "version": "",
+          "status": "fresh",
+          "zh": {
+            "name": "按规格实施",
+            "description": "把 /to-spec、/to-tickets 的产出落到代码里",
+            "source": "labels"
+          }
+        },
+        {
+          "slug": "improve-codebase-architecture",
+          "summary": "Scan a codebase for deepening opportunities, p…",
+          "version": "",
+          "status": "fresh",
+          "zh": {
+            "name": "架构深挖",
+            "description": "扫仓库找可加深的点，出可视化 HTML 报告，再逐个追问",
+            "source": "labels"
+          }
+        },
+        {
+          "slug": "loop-me",
+          "summary": "Grill me about specs for the workflows I want …",
+          "version": "",
+          "status": "fresh",
+          "zh": {
+            "name": "流程拷问",
+            "description": "就我在这个工作区想搭的工作流做规格追问",
+            "source": "labels"
+          }
+        },
+        {
+          "slug": "migrate-to-shoehorn",
+          "summary": "Migrate test files from `as` type assertions t…",
+          "version": "",
+          "status": "fresh",
+          "zh": {
+            "name": "迁移到 shoehorn",
+            "description": "把测试里的 as 类型断言换成 @total-typescript/shoehorn",
+            "source": "labels"
+          }
+        },
+        {
+          "slug": "pr",
+          "summary": "Use when writing a PR body.",
+          "version": "",
+          "status": "fresh",
+          "zh": {
+            "name": "PR 正文",
+            "description": "写 PR 描述的正文",
+            "source": "labels"
+          }
+        },
+        {
+          "slug": "prototype",
+          "summary": "Build a throwaway prototype to answer a design…",
+          "version": "",
+          "status": "fresh",
+          "zh": {
+            "name": "原型",
+            "description": "做个用完就丢的原型，验证状态模型或界面该长什么样",
+            "source": "labels"
+          }
+        },
+        {
+          "slug": "research",
+          "summary": "Investigate a question against high-trust prim…",
+          "version": "",
+          "status": "fresh",
+          "zh": {
+            "name": "调研",
+            "description": "对着高可信一手资料做调研，产出 Markdown 报告",
+            "source": "labels"
+          }
+        },
+        {
+          "slug": "retro",
+          "summary": "Conduct a retrospective on a coding session.",
+          "version": "",
+          "status": "fresh",
+          "zh": {
+            "name": "复盘",
+            "description": "对一次编码会话做复盘",
+            "source": "labels"
+          }
+        },
+        {
+          "slug": "scaffold-exercises",
+          "summary": "Create exercise directory structures with sect…",
+          "version": "",
+          "status": "fresh",
+          "zh": {
+            "name": "习题脚手架",
+            "description": "生成分节、题面、答案与讲解的练习目录",
+            "source": "labels"
+          }
+        },
+        {
+          "slug": "setup-matt-pocock-skills",
+          "summary": "Configure this repo for the engineering skills…",
+          "version": "",
+          "status": "fresh",
+          "zh": {
+            "name": "初始化工程技能",
+            "description": "配好 issue 跟踪器、triage 标签词表与领域文档布局，首次用工程流前先跑",
+            "source": "labels"
+          }
+        },
+        {
+          "slug": "setup-pre-commit",
+          "summary": "Set up Husky pre-commit hooks with lint-staged…",
+          "version": "",
+          "status": "fresh",
+          "zh": {
+            "name": "配 pre-commit",
+            "description": "装 Husky + lint-staged + 类型检查 + 测试钩子",
+            "source": "labels"
+          }
+        },
+        {
+          "slug": "setup-ts-deep-modules",
+          "summary": "Wire dependency-cruiser into a TypeScript repo…",
+          "version": "",
+          "status": "fresh",
+          "zh": {
+            "name": "配深模块",
+            "description": "给 TS 仓库接 dependency-cruiser，让每个包成为只暴露入口的深模块",
+            "source": "labels"
+          }
+        },
+        {
+          "slug": "tdd",
+          "summary": "Test-driven development. Use when the user wan…",
+          "version": "",
+          "status": "fresh",
+          "zh": {
+            "name": "测试驱动",
+            "description": "先写测试再实现：红、绿、重构",
+            "source": "labels"
+          }
+        },
+        {
+          "slug": "teach",
+          "summary": "Teach the user a new skill or concept, within …",
+          "version": "",
+          "status": "fresh",
+          "zh": {
+            "name": "带我学",
+            "description": "在这个工作区里教我一项新技能或概念",
+            "source": "labels"
+          }
+        },
+        {
+          "slug": "to-questionnaire",
+          "summary": "Turn a decision you can't fully answer into a …",
+          "version": "",
+          "status": "fresh",
+          "zh": {
+            "name": "转问卷",
+            "description": "把答不了的决策做成给他人填的问卷",
+            "source": "labels"
+          }
+        },
+        {
+          "slug": "to-spec",
+          "summary": "Turn the current conversation into a spec and …",
+          "version": "",
+          "status": "fresh",
+          "zh": {
+            "name": "转规格",
+            "description": "把当前对话综合成规格并发布到 issue 跟踪器，不再追问",
+            "source": "labels"
+          }
+        },
+        {
+          "slug": "to-tickets",
+          "summary": "Break a plan, spec, or the current conversatio…",
+          "version": "",
+          "status": "fresh",
+          "zh": {
+            "name": "转工单",
+            "description": "把计划、规格或对话拆成带阻塞关系的 tracer-bullet 工单",
+            "source": "labels"
+          }
+        },
+        {
+          "slug": "triage",
+          "summary": "Move issues and external PRs through a state m…",
+          "version": "",
+          "status": "fresh",
+          "zh": {
+            "name": "分诊",
+            "description": "让 issue 与外部 PR 走分诊状态机：分类、核实、追问、写代理可用的简报",
+            "source": "labels"
+          }
+        },
+        {
+          "slug": "wait-what",
+          "summary": "Stop. That last message did not land: re-pitch…",
+          "version": "",
+          "status": "fresh",
+          "zh": {
+            "name": "再说一遍",
+            "description": "停一下，上一条没听懂：换个说法重讲",
+            "source": "labels"
+          }
+        },
+        {
+          "slug": "wayfinder",
+          "summary": "Plan a huge chunk of work (more than one agent…",
+          "version": "",
+          "status": "fresh",
+          "zh": {
+            "name": "分岔地图",
+            "description": "把超过单个会话体量的工作拆成决策票据地图，逐条解决到路线清晰",
+            "source": "labels"
+          }
+        },
+        {
+          "slug": "wizard",
+          "summary": "Generate an interactive bash wizard that walks…",
+          "version": "",
+          "status": "fresh",
+          "zh": {
+            "name": "向导脚本",
+            "description": "生成交互式 bash 向导，带人走只有人能做的步骤",
+            "source": "labels"
+          }
+        },
+        {
+          "slug": "writing-beats",
+          "summary": "Writing, exploit; assemble raw material into a…",
+          "version": "",
+          "status": "fresh",
+          "zh": {
+            "name": "写作·推进",
+            "description": "把素材组装成一段段推进的节拍，术语先在前面打好地基",
+            "source": "labels"
+          }
+        },
+        {
+          "slug": "writing-for-agents",
+          "summary": "Writing documents for agents. Use when creatin…",
+          "version": "",
+          "status": "fresh",
+          "zh": {
+            "name": "写给代理",
+            "description": "写技能文档，或改 AGENTS.md、CLAUDE.md",
+            "source": "labels"
+          }
+        },
+        {
+          "slug": "writing-fragments",
+          "summary": "Writing, explore: mine raw fragments, no struc…",
+          "version": "",
+          "status": "fresh",
+          "zh": {
+            "name": "写作·发散",
+            "description": "先挖原始片段，还不急着搭结构",
+            "source": "labels"
+          }
+        },
+        {
+          "slug": "writing-shape",
+          "summary": "Writing, exploit: shape raw material into an a…",
+          "version": "",
+          "status": "fresh",
+          "zh": {
+            "name": "写作·成篇",
+            "description": "把素材逐段塑形成一篇文章",
+            "source": "labels"
+          }
+        }
+      ]
+    },
+    {
+      "key": "repo:remotion-dev/skills",
+      "label": "remotion-dev/skills",
+      "repoUrl": "https://github.com/remotion-dev/skills",
+      "count": 14,
+      "items": [
+        {
+          "slug": "remotion-best-practices",
+          "summary": "Router for all Remotion skills",
+          "version": "4.0.547",
+          "status": "fresh",
+          "zh": {
+            "name": "Remotion 规范",
+            "description": "Remotion 全部技能的路由入口",
+            "source": "labels"
+          }
+        },
+        {
+          "slug": "remotion-captions",
+          "summary": "Transcribing, displaying and animating caption…",
+          "version": "4.0.547",
+          "status": "fresh",
+          "zh": {
+            "name": "字幕",
+            "description": "转写、显示并给字幕加动效",
+            "source": "labels"
+          }
+        },
+        {
+          "slug": "remotion-create",
+          "summary": "Create a new Remotion video",
+          "version": "4.0.547",
+          "status": "fresh",
+          "zh": {
+            "name": "新建视频",
+            "description": "创建一个 Remotion 视频",
+            "source": "labels"
+          }
+        },
+        {
+          "slug": "remotion-docs",
+          "summary": "Search Remotion documentation",
+          "version": "4.0.547",
+          "status": "fresh",
+          "zh": {
+            "name": "查文档",
+            "description": "搜索 Remotion 文档",
+            "source": "labels"
+          }
+        },
+        {
+          "slug": "remotion-elements",
+          "summary": "Installs Elements, reusable video components s…",
+          "version": "4.0.547",
+          "status": "fresh",
+          "zh": {
+            "name": "组件库",
+            "description": "安装 Elements 可复用视频组件：标题、背景、图表、字幕样式",
+            "source": "labels"
+          }
+        },
+        {
+          "slug": "remotion-interactivity",
+          "summary": "Structures Remotion markup so layers, timing a…",
+          "version": "4.0.547",
+          "status": "fresh",
+          "zh": {
+            "name": "可编辑结构",
+            "description": "让图层、时序和样式能直接在 Remotion Studio 里改",
+            "source": "labels"
+          }
+        },
+        {
+          "slug": "remotion-license",
+          "summary": "Find Remotion license information, FAQs, terms…",
+          "version": "4.0.547",
+          "status": "fresh",
+          "zh": {
+            "name": "授权",
+            "description": "Remotion 许可信息、常见问题与购买",
+            "source": "labels"
+          }
+        },
+        {
+          "slug": "remotion-maps",
+          "summary": "Remotion Map animation knowledge",
+          "version": "4.0.547",
+          "status": "fresh",
+          "zh": {
+            "name": "地图动画",
+            "description": "Remotion 地图动画知识",
+            "source": "labels"
+          }
+        },
+        {
+          "slug": "remotion-markup",
+          "summary": "Content, animation and effects best practices",
+          "version": "4.0.547",
+          "status": "fresh",
+          "zh": {
+            "name": "内容与动效",
+            "description": "内容、动画与特效的最佳实践",
+            "source": "labels"
+          }
+        },
+        {
+          "slug": "remotion-multimedia",
+          "summary": "Interacting with Mediabunny",
+          "version": "4.0.547",
+          "status": "fresh",
+          "zh": {
+            "name": "多媒体",
+            "description": "用 Mediabunny 处理音视频",
+            "source": "labels"
+          }
+        },
+        {
+          "slug": "remotion-render",
+          "summary": "Export a Remotion video, still image, or edita…",
+          "version": "4.0.547",
+          "status": "fresh",
+          "zh": {
+            "name": "渲染导出",
+            "description": "导出视频、静帧或可编辑的 OTIO 时间线",
+            "source": "labels"
+          }
+        },
+        {
+          "slug": "remotion-saas",
+          "summary": "Build an app with Remotion",
+          "version": "4.0.547",
+          "status": "fresh",
+          "zh": {
+            "name": "Remotion 应用",
+            "description": "用 Remotion 搭一个应用",
+            "source": "labels"
+          }
+        },
+        {
+          "slug": "remotion-studio",
+          "summary": "Preview a Remotion video",
+          "version": "4.0.547",
+          "status": "fresh",
+          "zh": {
+            "name": "预览",
+            "description": "在 Studio 里预览 Remotion 视频",
+            "source": "labels"
+          }
+        },
+        {
+          "slug": "remotion-upgrade",
+          "summary": "Upgrade Remotion, and related packages",
+          "version": "4.0.547",
+          "status": "fresh",
+          "zh": {
+            "name": "升级",
+            "description": "升级 Remotion 及相关包",
+            "source": "labels"
+          }
+        }
+      ]
+    },
+    {
+      "key": "repo:blader/humanizer",
+      "label": "blader/humanizer",
+      "repoUrl": "https://github.com/blader/humanizer",
+      "count": 1,
+      "items": [
+        {
+          "slug": "humanizer",
+          "summary": "|",
+          "version": "4.0.0",
+          "status": "fresh",
+          "zh": {
+            "name": "去 AI 味",
+            "description": "改写 AI 腔文本：读起来像本人写的，意思不变",
+            "source": "labels"
+          }
+        }
+      ]
+    },
+    {
+      "key": "repo:citrolabs/ego-lite",
+      "label": "citrolabs/ego-lite",
+      "repoUrl": "https://github.com/citrolabs/ego-lite",
+      "count": 1,
+      "items": [
+        {
+          "slug": "ego-browser",
+          "summary": "When you need a browser, read this Skill by de…",
+          "version": "2.2.1",
+          "status": "fresh",
+          "zh": {
+            "name": "浏览器",
+            "description": "打开并操作网页：点击、填表、截图、取数、登录，做网页测试与体验评审",
+            "source": "labels"
+          }
+        }
+      ]
+    },
+    {
+      "key": "repo:hugohe3/ppt-master",
+      "label": "hugohe3/ppt-master",
+      "repoUrl": "https://github.com/hugohe3/ppt-master",
+      "count": 1,
+      "items": [
+        {
+          "slug": "ppt-master",
+          "summary": ">",
+          "version": "6.10.0",
+          "status": "fresh",
+          "zh": {
+            "name": "PPT 大师",
+            "description": "生成可编辑 PPTX、重建页面视觉、套模板、填充与美化，可加旁白和动画",
+            "source": "labels"
+          }
+        }
+      ]
+    },
+    {
+      "key": "repo:humanlayer/skills",
+      "label": "humanlayer/skills",
+      "repoUrl": "https://github.com/humanlayer/skills",
+      "count": 1,
+      "items": [
+        {
+          "slug": "show-me",
+          "summary": "Help the user understand the current topic vis…",
+          "version": "",
+          "status": "fresh",
+          "zh": {
+            "name": "画给你看",
+            "description": "用简图、代码素描和 HTML 讲清当前话题",
+            "source": "labels"
+          }
+        }
+      ]
+    },
+    {
+      "key": "repo:juliusbrussee/caveman",
+      "label": "JuliusBrussee/caveman",
+      "repoUrl": "https://github.com/JuliusBrussee/caveman",
+      "count": 1,
+      "items": [
+        {
+          "slug": "caveman",
+          "summary": ">",
+          "version": "",
+          "status": "fresh",
+          "zh": {
+            "name": "洞穴人模式",
+            "description": "极简答复：先说结论、砍掉废话，技术事实一条不少",
+            "source": "labels"
+          }
+        }
+      ]
+    },
+    {
+      "key": "repo:kaankiziltug/logo-design-skill",
+      "label": "kaankiziltug/logo-design-skill",
+      "repoUrl": "https://github.com/kaankiziltug/logo-design-skill",
+      "count": 1,
+      "items": [
+        {
+          "slug": "logo-design",
+          "summary": "Professional logo and brand-mark design, from …",
+          "version": "",
+          "status": "fresh",
+          "zh": {
+            "name": "Logo 设计",
+            "description": "从需求到成品的标志设计：概念、几何 SVG、光学修正、测试与交付",
+            "source": "labels"
+          }
+        }
+      ]
+    },
+    {
+      "key": "repo:nutlope/hallmark",
+      "label": "Nutlope/hallmark",
+      "repoUrl": "https://github.com/Nutlope/hallmark",
+      "count": 1,
+      "items": [
+        {
+          "slug": "hallmark",
+          "summary": "Design skill for websites and new pages that l…",
+          "version": "2.0.0",
+          "status": "fresh",
+          "zh": {
+            "name": "版式设计",
+            "description": "新站点、新页面看起来像被设计过，而不是生成出来的",
+            "source": "labels"
+          }
+        }
+      ]
+    },
+    {
+      "key": "repo:pbakaus/impeccable",
+      "label": "pbakaus/impeccable",
+      "repoUrl": "https://github.com/pbakaus/impeccable",
+      "count": 1,
+      "items": [
+        {
+          "slug": "impeccable",
+          "summary": "Use when the user wants to design, redesign, s…",
+          "version": "4.11.1",
+          "status": "fresh",
+          "zh": {
+            "name": "界面精修",
+            "description": "前端界面设计、重构、评审、打磨：层级、排版、配色、动效、空态、可访问性",
+            "source": "labels"
+          }
+        }
+      ]
+    },
+    {
+      "key": "repo:tt-a1i/archify",
+      "label": "tt-a1i/archify",
+      "repoUrl": "https://github.com/tt-a1i/archify",
+      "count": 1,
+      "items": [
+        {
+          "slug": "archify",
+          "summary": "Create validated architecture, workflow, seque…",
+          "version": "3.3",
+          "status": "fresh",
+          "zh": {
+            "name": "架构图",
+            "description": "把架构、流程、时序、状态、ERD 做成可交互的单页 HTML，顺带体检仓库架构",
+            "source": "labels"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,61 +1,78 @@
-# 技能面板镜像（SkillManagement）
+# 技能库插件主仓库（dsh-skills-panel）
 
-DSH 右侧栏「技能面板」当前内容的本地镜像，用一个 git 仓库管起来：
-**每个技能的原始文件按来源仓库分目录归档**，再加上面板的中文标签、检查状态和来源登记（source / skillPath / commit / folderHash）。
+DSH「技能库」插件的源码仓库。右侧栏页签、设置页「技能库」、左侧栏全局面板三个入口都在这份代码里。
 
-面板里 61 个技能，来自 11 个来源仓库，全部在这里对应到 `skills/<owner>__<repo>/<slug>/`。
+DSH 通过 profile 的 `link:` 直接加载本目录，不需要发布 npm 包：
 
-## 快速开始
-
-```powershell
-# 重新抓一遍面板内容（会整体重建 skills/、panel/、SKILLS.md）
-pwsh -File scripts/sync-panel.ps1
-
-# 顺手提交
-pwsh -File scripts/sync-panel.ps1 -Commit
+```jsonc
+// ~/.dsh/profiles/desktop/package.json
+"dsh-skills-panel": "link:E:/SkillManagement"
 ```
 
-脚本默认从这两个目录取技能：`~/.agents/skills`、`~/.dsh/skills`（外加工作区里的同级目录，如果存在）。
-加 `-StateUrl 'http://127.0.0.1:51254/dsh-skills-panel/state?workspace=E%3A%5CSkillManagement'` 会顺便把面板的整份状态抓成 `panel/panel-state.json`。
+改完 `index.js` / `client.js`，重启 DSH 即生效（客户端 bundle 不会热更）。
 
 ## 目录
 
 | 路径 | 内容 |
 | --- | --- |
-| `skills/<owner>__<repo>/<slug>/` | 技能本体，原样拷贝（SKILL.md、scripts、references 等）；无登记来源的技能放 `skills/_local/` |
-| `panel/inventory.json` | 每个技能一条：slug、中文名、说明、来源仓库、skillPath、commit、folderHash、更新时间、镜像路径、文件数 |
-| `panel/sources.json` | 按来源仓库汇总：URL、技能数、涉及 commit、技能列表 |
-| `panel/labels.json` | 面板的中文标签表（原样快照） |
-| `panel/status.json` | 面板上次检查更新的结论（原样快照） |
-| `panel/panel-state.json` | 面板宿主接口返回的完整状态（用 `-StateUrl` 时抓取） |
-| `SKILLS.md` | 人读清单：按来源仓库分组的技能表 |
-| `scripts/sync-panel.ps1` | 生成上面这一切的脚本 |
+| [index.js](index.js) | 宿主侧：扫描技能目录、读 `.skill-lock.json`、GitHub 检查更新、更新前备份、HTTP 接口 |
+| [client.js](client.js) | 客户端：三个入口的 UI（`HubPage` 宽表 + `Panel` 窄版 + 全部 CSS / 中文文案） |
+| [package.json](package.json) · [cordis.patch.yml](cordis.patch.yml) | 插件清单：bundle patch、client 注入、exports |
+| `locale/` | 插件名与描述的 i18n |
+| `scripts/` | 自检：[smoke.mjs](scripts/smoke.mjs) 宿主侧、[client-smoke.mjs](scripts/client-smoke.mjs) 客户端；[sync-panel.ps1](scripts/sync-panel.ps1) 技能快照 |
+| `docs/` | [插件使用与配置说明](docs/plugin-readme.md)、[技能快照说明](docs/mirror.md)、`docs/adr/` |
+| `skills/` · `panel/` · `SKILLS.md` | 辅助：本机技能的只读快照（不是安装目录，删了能重建） |
 
-## 这个仓库是什么、不是什么
+## 开发
 
-- **是**：面板现状的只读镜像 + 版本记录。想对比「上次升级前长什么样」、想 grep 全部技能、想给技能写中文注释，都在这做。
-- **不是**：技能安装目录。改这里的文件不会影响 `~/.agents/skills`，也不会改变面板显示。
-- 升级技能仍然在面板里点「检查更新 / 全部更新」（它会先备份到 `~/.dsh/skills-panel/backup/<时间戳>/`），更新完再跑一次脚本，就能在 git 里看到 diff。
+```powershell
+node scripts/smoke.mjs         # 宿主侧：用假 ctx 挂上插件，打一遍 /dsh-skills-panel/* 接口
+node scripts/client-smoke.mjs  # 客户端：假 React 渲染面板，走一遍树
+```
 
-## 来源
+两个都是离线自检，不联网、不碰真实技能目录。
 
-| 来源仓库 | 技能数 |
+## 三个入口
+
+| 入口 | 注册方式 | 组件 |
+| --- | --- | --- |
+| 右栏页签 | `ctx.betterSidebar.registerTab`（依赖 dsh-better-sidebar） | `Panel`（窄版） |
+| 设置 → 技能库 | `slots.inject('settings.section')` + `settings.section.icon` | `HubPage` |
+| 左侧栏全局面板 | `slots.inject('sidebar.panellist')` + `main` | `HubPage` |
+
+三处读同一份 `/dsh-skills-panel/*` 数据，见 [ADR 0001](docs/adr/0001-skills-hub-three-entries.md)。
+
+## 宿主接口
+
+| 接口 | 作用 |
 | --- | --- |
-| [mattpocock/skills](https://github.com/mattpocock/skills) | 38 |
-| [remotion-dev/skills](https://github.com/remotion-dev/skills) | 14 |
-| [tt-a1i/archify](https://github.com/tt-a1i/archify) | 1 |
-| [citrolabs/ego-lite](https://github.com/citrolabs/ego-lite) | 1 |
-| [pbakaus/impeccable](https://github.com/pbakaus/impeccable) | 1 |
-| [Nutlope/hallmark](https://github.com/Nutlope/hallmark) | 1 |
-| [blader/humanizer](https://github.com/blader/humanizer) | 1 |
-| [kaankiziltug/logo-design-skill](https://github.com/kaankiziltug/logo-design-skill) | 1 |
-| [humanlayer/skills](https://github.com/humanlayer/skills) | 1 |
-| [JuliusBrussee/caveman](https://github.com/JuliusBrussee/caveman) | 1 |
-| 本机（无登记来源） | 1（`image-to-pbr`） |
+| `GET /dsh-skills-panel/state?workspace=<路径>[&scope=all]` | 面板数据（技能清单 + 中文标签 + 上次检查结论） |
+| `POST /dsh-skills-panel/check` | 联网检查上游新版（同一 workspace+scope 并发只跑一次） |
+| `POST /dsh-skills-panel/update` | 更新技能（先备份到 `~/.dsh/skills-panel/backup/<时间戳>/`） |
+| `POST /dsh-skills-panel/open` | 打开备份目录 / 标签文件 |
+| `GET /dsh-skills-panel/info` | GitHub token 来源与剩余额度 |
+| `POST /dsh-skills-panel/hello` · `GET .../client` | 客户端注册自检 |
 
-完整清单见 [SKILLS.md](SKILLS.md)。
+写接口要求 `x-skills-panel: 1` 请求头。技能目录（宿主读的那几个）保持不变：`~/.agents/skills`、`~/.dsh/skills`，以及各工作区下的同名目录。
+
+## 配置
+
+见 [docs/plugin-readme.md](docs/plugin-readme.md)：GitHub 额度与 token 放法、中文标签表、自动补译。
+
+## 仓库里的技能快照
+
+`skills/` 那 61 个技能是面板现状的只读快照，由 `scripts/sync-panel.ps1` 从本机安装目录重建，用于 grep 全部技能、对比历史版本。它不是安装目录：
+
+- 改快照不影响面板显示；
+- 面板点「更新」写的是 `~/.agents/skills`，不会自动更新快照，要手动重跑脚本。
+
+细节见 [docs/mirror.md](docs/mirror.md)。
+
+## 历史
+
+插件源码原先在 `E:/DeepSeekWork/dsh-skills-panel`（独立 git 仓库，历史上只有 1 个 commit），2026-12 搬进本仓库，历史保存在分支 `plugin-source`。原因与取舍见 [ADR 0002](docs/adr/0002-plugin-source-lives-here.md)。
 
 ## 注意
 
-- 技能正文的版权和许可归各自上游仓库所有，每个技能目录保留原始文件（含 LICENSE 时一起带上）。这个仓库只是本机镜像，**不建议公开分发**。
-- 面板状态里 61 条目前都是 `unread`（仓库没读到），说明上游比对还没跑过；`panel/status.json` 记录的是那一刻的结论，不是实时状态。
+- 技能正文的版权与许可归各自上游仓库，快照里保留原始文件；本仓库不建议公开分发。
+- `skills/` 有 2700+ 文件，grep 时用 `-- skills/` 限定范围，别让插件代码的搜索结果被淹没。
