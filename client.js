@@ -1,10 +1,13 @@
 /**
- * Client half of dsh-skills-panel: the left-sidebar global panel page that shows the
- * skills table (grouped by the GitHub repo each skill was installed from, with an
- * upstream check and one-click update).
+ * Client half of @qiaoxingchong/dsh-skills-panel: the left-sidebar global panel page that
+ * shows the skills table (grouped by the GitHub repo each skill was installed from, with
+ * an upstream check and one-click update).
  */
+// The loader keys modules by package name: after the scoped rename this id has to be the
+// full package name, or the host has no module that matches the package it booted with and
+// the panel row never gets registered.
 window.__ModuleLoader__.load({
-  id: 'dsh-skills-panel',
+  id: '@qiaoxingchong/dsh-skills-panel',
   factory(require) {
     const React = require('react')
     const h = React.createElement
