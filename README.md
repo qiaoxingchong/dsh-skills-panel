@@ -15,13 +15,14 @@ DSH 通过 profile 的 `link:` 直接加载本目录，不需要发布 npm 包�
 
 | 路径 | 内容 |
 | --- | --- |
-| [index.js](index.js) | 宿主侧：扫描技能目录、读 `.skill-lock.json`、GitHub 检查更新、更新前备份、HTTP 接口 |
+| [index.js](index.js) | 宿主侧：扫描技能目录（`~/.agents/skills`、`~/.dsh/skills`、工作区同名目录）、读 `.skill-lock.json`、GitHub 检查更新、更新前备份、HTTP 接口 |
 | [client.js](client.js) | 客户端：三个入口的 UI（`HubPage` 宽表 + `Panel` 窄版 + 全部 CSS / 中文文案） |
 | [package.json](package.json) · [cordis.patch.yml](cordis.patch.yml) | 插件清单：bundle patch、client 注入、exports |
 | `locale/` | 插件名与描述的 i18n |
-| `scripts/` | 自检：[smoke.mjs](scripts/smoke.mjs) 宿主侧、[client-smoke.mjs](scripts/client-smoke.mjs) 客户端；[sync-panel.ps1](scripts/sync-panel.ps1) 技能快照 |
-| `docs/` | [插件使用与配置说明](docs/plugin-readme.md)、[技能快照说明](docs/mirror.md)、`docs/adr/` |
-| `skills/` · `panel/` · `SKILLS.md` | 辅助：本机技能的只读快照（不是安装目录，删了能重建） |
+| [scripts/smoke.mjs](scripts/smoke.mjs) · [scripts/client-smoke.mjs](scripts/client-smoke.mjs) | 离线自检（宿主侧 / 客户端），[state.sample.json](scripts/state.sample.json) 是客户端自检的状态种子 |
+| `docs/` | [插件使用与配置说明](docs/plugin-readme.md)、`docs/adr/` |
+
+技能快照**不在**本仓库：在 `E:\SkillManagement.snapshot`（独立 git 仓库，见 [ADR 0003](docs/adr/0003-snapshot-out-of-plugin-repo.md)）。
 
 ## 开发
 
@@ -53,26 +54,26 @@ node scripts/client-smoke.mjs  # 客户端：假 React 渲染面板，走一遍�
 | `GET /dsh-skills-panel/info` | GitHub token 来源与剩余额度 |
 | `POST /dsh-skills-panel/hello` · `GET .../client` | 客户端注册自检 |
 
-写接口要求 `x-skills-panel: 1` 请求头。技能目录（宿主读的那几个）保持不变：`~/.agents/skills`、`~/.dsh/skills`，以及各工作区下的同名目录。
+写接口要求 `x-skills-panel: 1` 请求头。
 
 ## 配置
 
 见 [docs/plugin-readme.md](docs/plugin-readme.md)：GitHub 额度与 token 放法、中文标签表、自动补译。
 
-## 仓库里的技能快照
+## 相关仓库
 
-`skills/` 那 61 个技能是面板现状的只读快照，由 `scripts/sync-panel.ps1` 从本机安装目录重建，用于 grep 全部技能、对比历史版本。它不是安装目录：
-
-- 改快照不影响面板显示；
-- 面板点「更新」写的是 `~/.agents/skills`，不会自动更新快照，要手动重跑脚本。
-
-细节见 [docs/mirror.md](docs/mirror.md)。
+| 仓库 | 作用 |
+| --- | --- |
+| `E:\SkillManagement`（本仓库） | 插件源码；DSH 用 `link:` 加载 |
+| `E:\SkillManagement.snapshot` | 面板里 61 个技能的只读快照 + 面板数据快照，由其中的 `scripts/sync-panel.ps1` 生成 |
 
 ## 历史
 
 插件源码原先在 `E:/DeepSeekWork/dsh-skills-panel`（独立 git 仓库，历史上只有 1 个 commit），2026-12 搬进本仓库，历史保存在分支 `plugin-source`。原因与取舍见 [ADR 0002](docs/adr/0002-plugin-source-lives-here.md)。
 
+技能快照原先也放在本仓库（`skills/`，43 MB / 2700+ 文件），同月搬去独立仓库，理由见 [ADR 0003](docs/adr/0003-snapshot-out-of-plugin-repo.md)；旧快照仍留在本仓库历史里，随时可以翻。
+
 ## 注意
 
-- 技能正文的版权与许可归各自上游仓库，快照里保留原始文件；本仓库不建议公开分发。
-- `skills/` 有 2700+ 文件，grep 时用 `-- skills/` 限定范围，别让插件代码的搜索结果被淹没。
+- 技能正文的版权与许可归各自上游仓库，本仓库不再存放技能文件。
+- 本仓库不建议公开分发（插件本身是 `private`）。

@@ -2,7 +2,7 @@
 
 `dsh-skills-panel`（DSH「技能库」插件）的源码原先在 `E:/DeepSeekWork/dsh-skills-panel`，与它管理的技能快照、ADR、术语表分在两个仓库。现在源码搬进 `E:/SkillManagement` 根目录，profile 改为 `"dsh-skills-panel": "link:E:/SkillManagement"`。
 
-仓库因此有三个身份，主次明确：根目录是**插件源码**（主），`skills/` 是**技能只读快照**（辅），`panel/` 是**面板数据快照**（辅）。
+仓库因此成为**插件源码**仓库。搬进来时 `skills/`、`panel/`、`SKILLS.md` 还在仓库里（技能只读快照），但两个月内就被搬去 `E:\SkillManagement.snapshot`，见 [ADR 0003](0003-snapshot-out-of-plugin-repo.md)。
 
 ## Considered Options
 

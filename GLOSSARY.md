@@ -1,6 +1,6 @@
 # SkillManagement
 
-这个仓库是「技能库」插件（`dsh-skills-panel`）的源码主仓库，同时保存本机技能的只读快照（按来源仓库分目录）。
+这个仓库是「技能库」插件（`dsh-skills-panel`）的源码主仓库，只放插件代码；技能快照在 `E:\SkillManagement.snapshot`。
 
 ## Language
 
@@ -9,7 +9,7 @@
 _Avoid_: 插件代码、插件包
 
 **技能快照（Skill snapshot）**：
-`skills/<owner__repo>/<slug>/` 里那份本机技能的只读拷贝，由 `scripts/sync-panel.ps1` 重建。不是安装目录，改它不影响面板。
+本机技能的只读拷贝，住在另一个仓库 `E:\SkillManagement.snapshot`（`skills/<owner__repo>/<slug>/`），由那里的 `scripts/sync-panel.ps1` 重建。不是安装目录，改它不影响面板，也不在本仓库里。
 _Avoid_: 技能仓库、技能源
 
 **技能（Skill）**：
