@@ -1,6 +1,6 @@
 # 技能库插件主仓库（dsh-skills-panel）
 
-DSH「技能库」插件的源码仓库。只有一个入口：右侧栏页签（设置页与左侧栏全局面板已按需求移除，见 [ADR 0004](docs/adr/0004-one-entry-right-tab.md)）。
+DSH「技能库」插件的源码仓库。只有一个入口：左侧栏「全局面板」（设置页与右侧栏页签已按需求移除，见 [ADR 0005](docs/adr/0005-left-panel-only.md)）。
 
 DSH 通过 profile 的 `link:` 直接加载本目录，不需要发布 npm 包：
 
@@ -16,10 +16,10 @@ DSH 通过 profile 的 `link:` 直接加载本目录，不需要发布 npm 包�
 | 路径 | 内容 |
 | --- | --- |
 | [index.js](index.js) | 宿主侧：扫描技能目录（`~/.agents/skills`、`~/.dsh/skills`、工作区同名目录）、读 `.skill-lock.json`、GitHub 检查更新、更新技能、HTTP 接口 |
-| [client.js](client.js) | 客户端：右栏页签的 UI（`Panel` 窄版 + 全部 CSS / 中文文案），页脚是「打开标签文件」和「GitHub 令牌」 |
+| [client.js](client.js) | 客户端：左侧栏全局面板的宽表（`HubPage` + 全部 CSS / 中文文案），表头 sticky、卡片自己滚，页脚是「打开标签文件」和「GitHub 令牌」 |
 | [package.json](package.json) · [cordis.patch.yml](cordis.patch.yml) | 插件清单：bundle patch、client 注入、exports |
 | `locale/` | 插件名与描述的 i18n |
-| [scripts/smoke.mjs](scripts/smoke.mjs) · [scripts/client-smoke.mjs](scripts/client-smoke.mjs) | 离线自检：宿主接口 / 右栏窄版（列表、令牌展开态、旧宿主），[state.sample.json](scripts/state.sample.json) 是状态种子 |
+| [scripts/smoke.mjs](scripts/smoke.mjs) · [scripts/hub-smoke.mjs](scripts/hub-smoke.mjs) | 离线自检：宿主接口 / 宽表页面（列表、令牌展开态、旧宿主），[state.sample.json](scripts/state.sample.json) 是状态种子 |
 | `docs/` | [插件使用与配置说明](docs/plugin-readme.md)、`docs/adr/` |
 
 技能快照**不在**本仓库：在 `E:\SkillManagement.snapshot`（独立 git 仓库，见 [ADR 0003](docs/adr/0003-snapshot-out-of-plugin-repo.md)）。
@@ -29,7 +29,7 @@ DSH 通过 profile 的 `link:` 直接加载本目录，不需要发布 npm 包�
 ```powershell
 node scripts/smoke.mjs         # 宿主侧：用假 ctx 挂上插件，打一遍 /dsh-skills-panel/* 接口
 node scripts/smoke.mjs info    # 宿主侧：只看 token 来源与 GitHub 剩余额度
-node scripts/client-smoke.mjs  # 客户端：假 React 渲染右栏窄版，走一遍树
+node scripts/hub-smoke.mjs     # 客户端：假 React 渲染宽表页面，走一遍树
 ```
 
 都是离线自检，不联网、不碰真实技能目录。
@@ -40,9 +40,9 @@ node scripts/client-smoke.mjs  # 客户端：假 React 渲染右栏窄版，走�
 
 | 入口 | 注册方式 | 组件 |
 | --- | --- | --- |
-| 右栏页签 | `ctx.betterSidebar.registerTab`（依赖 dsh-better-sidebar） | `Panel`（窄版） |
+| 左侧栏「全局面板」 | `slots.inject('sidebar.panellist')` + `main` | `HubPage`（宽表） |
 
-设置页「技能库」和左侧栏「全局面板」曾经各有一份宽表，2026-12 按需求移除，见 [ADR 0004](docs/adr/0004-one-entry-right-tab.md)（作废 [ADR 0001](docs/adr/0001-skills-hub-three-entries.md)）。宽表里的两个门——打开标签文件、GitHub 令牌——搬到了页签底部。
+设置页「技能库」和右侧栏页签曾经各有一个入口，2026-12 按需求移除，见 [ADR 0005](docs/adr/0005-left-panel-only.md)（作废 [ADR 0004](docs/adr/0004-one-entry-right-tab.md) 与 [ADR 0001](docs/adr/0001-skills-hub-three-entries.md)）。剩下一处只是 slot 注册，不依赖 dsh-better-sidebar。
 
 ## 宿主接口
 

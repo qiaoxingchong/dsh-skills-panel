@@ -1,9 +1,9 @@
 {
   "name": "dsh-skills-panel",
-  "version": "0.2.6",
+  "version": "0.2.7",
   "private": true,
   "type": "module",
-  "description": "A right-sidebar skills panel: lists local skills grouped by their source repository, checks upstream and updates them.",
+  "description": "A left-sidebar skills panel: lists local skills grouped by their source repository, checks upstream and updates them.",
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",
@@ -24,10 +24,7 @@
     },
     "client": {
       "platform": "web",
-      "immediately": true,
-      "inject": [
-        "dsh-better-sidebar"
-      ]
+      "immediately": true
     }
   }
 }

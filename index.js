@@ -5,7 +5,7 @@
  * installed from (via ~/.agents/.skill-lock.json), answers the Client with that
  * inventory, and can check upstream / update one skill from its repo.
  *
- * No dependency on the workbench: the Client half is a better-sidebar tab.
+ * No dependency on the workbench: the Client half is a left-sidebar panel page.
  */
 import { execFileSync, spawn } from 'node:child_process'
 import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
@@ -1168,9 +1168,9 @@ export function apply(ctx) {
         }
       },
     ],
-    // The Client half says once, on registration, whether its tab is live. Nothing else depends
-    // on it: it exists so a user (or the agent that built the plugin) can tell "the page never
-    // loaded the client" from "better-sidebar refused the tab".
+    // The Client half says once, on registration, whether its panel entry is live. Nothing else
+    // depends on it: it exists so a user (or the agent that built the plugin) can tell "the page
+    // never loaded the client" from "the host refused the slot registration".
     [
       `${BASE}/hello`,
       async (req, res) => {
@@ -1180,7 +1180,7 @@ export function apply(ctx) {
         const note = record(body)
         writeClientNote(homedir(), {
           at: new Date().toISOString(),
-          tab: note['tab'] === true,
+          entry: note['entry'] === true,
           reason: textOf(note['reason']),
           page: textOf(note['page']),
         })

@@ -5,7 +5,7 @@
 ## Language
 
 **插件源码（Plugin source）**：
-本仓库根目录的 `index.js`（宿主侧）、`client.js`（右栏页签的 UI）、`package.json`、`cordis.patch.yml`、`locale/`。DSH 通过 profile 的 `link:` 直接加载这个目录。
+本仓库根目录的 `index.js`（宿主侧）、`client.js`（左侧栏全局面板的宽表 UI）、`package.json`、`cordis.patch.yml`、`locale/`。DSH 通过 profile 的 `link:` 直接加载这个目录。
 _Avoid_: 插件代码、插件包
 
 **技能快照（Skill snapshot）**：
@@ -25,7 +25,7 @@ Agency 名册里的领域角色，可被召唤成 subagent 的完整人设。既
 _Avoid_: Agent、角色、人格
 
 **技能库（Skills Hub）**：
-**技能**的统一管理面。只有一个入口：右栏**面板页签**（设置页与左侧栏全局面板曾各有一份宽表，已移除，见 ADR 0004）。
+**技能**的统一管理面。只有一个入口：左侧栏**全局面板**里的宽表页（设置页与右侧栏页签曾各有一个入口，已移除，见 ADR 0005）。
 _Avoid_: 技能面板（旧名）、技能管理、技能中心
 
 **来源仓库（Source repo）**：
@@ -34,6 +34,6 @@ _Avoid_: 技能面板（旧名）、技能管理、技能中心
 **位置（Location）**：
 **技能**所在的根目录层级：用户级（`~/.agents/skills`、`~/.dsh/skills`）或工作区级（工作区下的同名目录）。
 
-**面板页签（Panel tab）**：
-右栏的窄视图形态，为聊天时快速查看而优化。它是**技能库**唯一的入口，不是独立功能。
-_Avoid_: 侧边栏插件、小面板
+**全局面板（Global panel）**：
+左侧栏「全局面板」列表里的一行，点开占满主区的一整页。它是**技能库**唯一的入口，不是独立功能。
+_Avoid_: 侧边栏插件、小面板、宽表页

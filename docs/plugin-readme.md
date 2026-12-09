@@ -1,26 +1,24 @@
 # dsh-skills-panel 技能面板
 
-按来源仓库列出本机技能，检查上游新版，并可一键更新。只有一个入口：**右侧栏页签**（右侧栏 `+` 选「技能库」）。
+按来源仓库列出本机技能，检查上游新版，并可一键更新。只有一个入口：左侧栏「**全局面板**」里的「技能库」，打开是整页宽表。
 
-它只是 `betterSidebar.registerTab` 一次注册，不碰 DSH 本体：插件卸载，入口一起消失。设置页「技能库」和左侧栏「全局面板」曾经各有一份宽表，2026-12 按需求移除；宽表里的两个门搬到了页签底部，见 [ADR 0004](adr/0004-one-entry-right-tab.md)。
+它只是 `slots.inject('sidebar.panellist')` + `main` 一次注册，不碰 DSH 本体：插件卸载，那一行和它打开的页面一起消失。设置页「技能库」与右侧栏页签曾经也各有一个入口，2026-12 按需求移除，见 [ADR 0005](adr/0005-left-panel-only.md)。
 
 ## 用起来
 
-1. 打开右侧栏，点 `+` 选「技能库」；
-2. 面板顶部 `62 个 · 0 个有新版 · 检查于 15:38` 就是工作台卡片那行副标题；
-3. 每个分组是一行 `▸ owner/repo · 数量`，右侧 GitHub 图标直接打开来源仓库，点分组名展开技能列表；每条技能是两行：第一行 `技能名 + 中文标题 + 状态`，第二行是中文描述（来源是侧置标签表，SKILL.md 一个字都不改），悬停还能看到完整的中文提示；
-4. 右上角圆形箭头 = 检查更新（GitHub API；免 token 每小时 60 次，带 token 5000 次）；底部的「GitHub 令牌」展开后可以就地填 token，见下；
-5. 有新版时底部出现「全部更新」，直接覆盖本地技能目录——不再留旧版备份（要回退就去 GitHub 上拉那次 commit）；
+1. 左侧栏点「全局面板」，选「技能库」（常用可以固定在左侧栏上），整页打开宽表；
+2. 顶部是标题和一行副标题，右上角两个按钮：**检查更新**（GitHub API；免 token 每小时 60 次，带 token 5000 次）和 **GitHub 令牌**；
+3. 下面一行是搜索框、来源仓库筛选、状态筛选，右侧 `共 61 个 · 0 个有新版 · 检查于 15:38`；
+4. 表格六列：技能（含中文标题与两行中文描述，来源是侧置标签表，SKILL.md 一个字都不改）、中文名、来源仓库（GitHub 图标直接打开仓库）、状态、位置、更新时间；表头 sticky，卡片自己滚，页脚常驻；
+5. 有新版的行末尾是「更新」；全部更新走底部那条确认后直接覆盖本地技能目录——不再留旧版备份（要回退就去 GitHub 上拉那次 commit）；
 6. 最底下一行两个门：**打开标签文件**（宿主用记事本打开 `~/.dsh/skills-panel/labels.json`，改完刷新面板即生效）和 **GitHub 令牌**（展开后就地填写，见下面「配置」）。
 
-右侧栏页签可以在 **设置 → 侧边卡片** 里开/关（那页由 dsh-better-sidebar 提供）。
-
-> 工作台的右栏被工作台自己接管了：切到右栏的「dsh 面板」这一列，才是 DSH 原生右侧栏（本插件的页签在这里）。
+那一行归 DSH 自己的「全局面板」列表管：固定 / 取消固定 / 排序都在宿主的菜单里，本插件只提供行和页面。
 
 ## 自检
 
-- 宿主侧：`GET /dsh-skills-panel/state?workspace=<路径>` 返回面板数据（`&scope=all` 是给脚本用的宽扫，页签自己不带这个参数）；`POST /dsh-skills-panel/check` 联网检查（同一 workspace+scope 并发时只跑一个）；`POST /dsh-skills-panel/update` 更新；`POST /dsh-skills-panel/open`（body `{"target":"labels"}`）用记事本打开标签文件；`GET /dsh-skills-panel/info` 看 token 来源与剩余额度；`POST /dsh-skills-panel/token` 写/清除 GitHub 令牌。
-- 客户端：页面加载后客户端会 `POST /dsh-skills-panel/hello` 一次，`GET /dsh-skills-panel/client` 能看到 `{ tab: true }` 就说明页签注册成功。
+- 宿主侧：`GET /dsh-skills-panel/state?workspace=<路径>` 返回面板数据（`&scope=all` 连所有已注册工作区一起扫，宽表页用的就是这个）；`POST /dsh-skills-panel/check` 联网检查（同一 workspace+scope 并发时只跑一个）；`POST /dsh-skills-panel/update` 更新；`POST /dsh-skills-panel/open`（body `{"target":"labels"}`）用记事本打开标签文件；`GET /dsh-skills-panel/info` 看 token 来源与剩余额度；`POST /dsh-skills-panel/token` 写/清除 GitHub 令牌。
+- 客户端：页面加载后客户端会 `POST /dsh-skills-panel/hello` 一次，`GET /dsh-skills-panel/client` 能看到 `{ entry: true }` 就说明那一行和页面注册成功。
 - 写接口要求 `x-skills-panel: 1` 请求头（挡掉普通网页的跨站表单/简单请求），所以只能用本插件页面或带该头的脚本调用。
 
 ## 数据从哪来
@@ -56,4 +54,4 @@
   - 翻译失败不影响检查结果：状态照常更新，提示里会写「自动翻译失败：原因」，下次再点继续。
   - 只想翻译、不联网检查：`POST /dsh-skills-panel/translate`（同样要 `x-skills-panel: 1`）。
   - 手工改过的译名不会被覆盖：已有条目的 slug 不会出现在待翻列表里。
-- 依赖 dsh-better-sidebar：页签走它的 `ctx.betterSidebar.registerTab`；没装这个插件就什么都不显示（控制台会有一行提示）。
+- 不依赖任何第三方插件：入口是本插件自己注册的 slot（`sidebar.panellist` + `main`）；宿主没提供 slots 服务时控制台会有一行提示，其余接口照常工作。
