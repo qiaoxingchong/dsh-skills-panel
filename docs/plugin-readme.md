@@ -1,4 +1,4 @@
-# dsh-skills-panel 技能面板
+# 技能库（@qiaoxingchong/dsh-skills-panel）
 
 按来源仓库列出本机技能，检查上游新版，并可一键更新。只有一个入口：左侧栏「**全局面板**」里的「技能库」，打开是整页宽表。
 

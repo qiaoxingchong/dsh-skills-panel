@@ -1,9 +1,20 @@
 {
-  "name": "dsh-skills-panel",
+  "name": "@qiaoxingchong/dsh-skills-panel",
   "version": "0.2.7",
-  "private": true,
   "type": "module",
-  "description": "A left-sidebar skills panel: lists local skills grouped by their source repository, checks upstream and updates them.",
+  "description": "A left-sidebar skills panel for DSH: lists local skills grouped by their source repository, checks upstream and updates them.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/qiaoxingchong/dsh-skills-panel.git"
+  },
+  "homepage": "https://github.com/qiaoxingchong/dsh-skills-panel#readme",
+  "bugs": {
+    "url": "https://github.com/qiaoxingchong/dsh-skills-panel/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",
@@ -16,7 +27,9 @@
     "cordis.patch.yml",
     "locale/*.json",
     "icon.svg",
-    "README.md"
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
   ],
   "dsh": {
     "bundle": {

@@ -1,6 +1,6 @@
 # SkillManagement
 
-这个仓库是「技能库」插件（`dsh-skills-panel`）的源码主仓库，只放插件代码；技能快照在本机另一个独立仓库里，不进这里。
+这个仓库是「技能库」插件（npm 包 `@qiaoxingchong/dsh-skills-panel`，目录名仍叫 SkillManagement）的源码主仓库，只放插件代码；技能快照在本机另一个独立仓库里，不进这里。
 
 ## Language
 

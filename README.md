@@ -1,32 +1,37 @@
-# 技能库插件主仓库（dsh-skills-panel）
+# 技能库插件（dsh-skills-panel）
 
-DSH「技能库」插件的源码仓库。只有一个入口：左侧栏「全局面板」（设置页与右侧栏页签已按需求移除，见 [ADR 0005](docs/adr/0005-left-panel-only.md)）。
+DSH「技能库」插件：在左侧栏「全局面板」里按来源仓库列出本机技能、检查上游新版并一键更新。只有一个入口（设置页与右侧栏页签已按需求移除，见 [ADR 0005](docs/adr/0005-left-panel-only.md)）。
 
-**主仓库在本机这个目录**，DSH 用 profile 的 `link:` 直接加载它，改完重启即生效。GitHub 上那份只当**发版渠道**：平时改动只在本机提交，发版时才推一次标签、挂上 tgz，给别人装的时候从 Release 下载。别把 GitHub 当成开发的主仓库来用。
+**GitHub 是主仓库**，代码、历史、Issue、CI 都在这儿；npm 包 `@qiaoxingchong/dsh-skills-panel` 是发给用户装的渠道，Release 里的 tgz 是它的备用形态。本机用 profile 的 `link:` 直接指向 clone 下来的目录，改完重启即生效。
 
 ## 安装
 
-前置：DSH 桌面端（自带 `dsh` 命令；`dsh plugin` 只是把参数转给 profile 目录里的 pnpm，所以 pnpm 认的规格它都认）。下面写的是 `desktop` profile，装到别的 profile 就换成那个名字。
+**DSH 桌面版**：应用里的 **插件 → 添加插件**，填 `@qiaoxingchong/dsh-skills-panel`。装完**完全退出 DSH 再打开**，在 **插件 → 已安装** 里确认已启用。
 
-**别的机器 —— 装 Release 里的 tgz**
-
-每次发版都上传两个资产：带版本号的 `dsh-skills-panel-X.Y.Z.tgz`（钉版本用）和不带版本号的 `dsh-skills-panel.tgz`（跟着 latest 走）。
+**自己跑的 DSH Web / 别的 profile**（`dsh plugin` 只是把参数转给 profile 里的 pnpm）：
 
 ```powershell
-# 永远装最新一版
-dsh --profile desktop plugin add https://github.com/qiaoxingchong/dsh-skills-panel/releases/latest/download/dsh-skills-panel.tgz
-
-# 钉死某一版
-dsh --profile desktop plugin add https://github.com/qiaoxingchong/dsh-skills-panel/releases/download/v0.2.7/dsh-skills-panel-0.2.7.tgz
+dsh plugin --profile web add @qiaoxingchong/dsh-skills-panel
+# 桌面版的 desktop profile 由应用管理，别用命令装，走上面的插件页
 ```
 
-两个地址都能匿名下载，不需要 token。
+**不想用 npm —— 装 Release 里的 tgz**
 
-**本机开发 —— 直接指向源码目录**
+每次发版挂两个资产：带版本号的（钉版本用）和不带版本号的（跟着 latest 走），两个都能匿名下载。
+
+```powershell
+dsh plugin --profile web add https://github.com/qiaoxingchong/dsh-skills-panel/releases/latest/download/dsh-skills-panel.tgz
+```
+
+**从源码开发**
+
+```powershell
+git clone https://github.com/qiaoxingchong/dsh-skills-panel.git
+```
 
 ```jsonc
 // ~/.dsh/profiles/desktop/package.json：link: 指向你 clone 下来的目录
-"dsh-skills-panel": "link:/path/to/SkillManagement"
+"@qiaoxingchong/dsh-skills-panel": "link:/path/to/dsh-skills-panel"
 ```
 
 改完 `index.js` / `client.js`，重启 DSH 即生效（客户端 bundle 不会热更）。
@@ -34,27 +39,26 @@ dsh --profile desktop plugin add https://github.com/qiaoxingchong/dsh-skills-pan
 **升级 / 卸载**
 
 ```powershell
-dsh --profile desktop plugin add <新版本 tgz 或 URL>   # 升级 = 再 add 一次
-dsh --profile desktop plugin remove dsh-skills-panel   # 卸载
+dsh plugin --profile web add @qiaoxingchong/dsh-skills-panel   # 升级 = 再 add 一次
+dsh plugin --profile web remove @qiaoxingchong/dsh-skills-panel # 卸载
 ```
 
 装完重启 DSH：宿主启动时会 reconcile，把带 `dsh.bundle` 的依赖自动写进 `dsh.profile.bundles`，不用手改清单。装的是哪一版，看 `GET /dsh-skills-panel/info` 返回的 `version`。
 
 ## 发布新版本
 
-平时的提交只留在本机，不用 push。要发版了才动 GitHub：
-
 ```powershell
-# 1) 改 package.json 的 version（占位：0.2.7 → 0.2.8）
-# 2) 打出这一版的包
-npm pack --pack-destination ..\SkillManagement-dist          # 产出 dsh-skills-panel-X.Y.Z.tgz
+# 1) 改 package.json 的 version（0.2.7 → X.Y.Z），顺手在 CHANGELOG.md 记一笔
+# 2) 发布到 npm（需要先 npm login；scoped 公开包靠 package.json 的 publishConfig.access=public）
+npm pack --dry-run         # 先看会打包哪些文件
+npm publish
 
-# 3) 发版时一次性同步：提交、标签、推送
-git add -A; git commit -m "chore: 版本 X.Y.Z"
-git tag vX.Y.Z
-git push origin main vX.Y.Z
+# 3) 同步 GitHub：提交、标签、推送
+git add -A; git commit -m "chore: 版本 X.Y.Z"; git push
+git tag vX.Y.Z; git push origin vX.Y.Z
 
-# 4) 建 Release 并挂资产
+# 4) 建 Release 并挂 tgz 资产（npm 装不了时的备用渠道）
+npm pack --pack-destination ..\SkillManagement-dist
 gh release create vX.Y.Z ..\SkillManagement-dist\dsh-skills-panel-X.Y.Z.tgz --title vX.Y.Z --notes "改了什么"
 
 # 5) 再传一份不带版本号的，让 latest/download/dsh-skills-panel.tgz 始终可用
@@ -115,10 +119,11 @@ node scripts/hub-smoke.mjs     # 客户端：假 React 渲染宽表页面，走�
 
 ## 相关仓库
 
-| 仓库 / 分支 | 作用 |
+| 仓库 / 渠道 | 作用 |
 | --- | --- |
-| 本机这个目录（**主仓库**） | 插件源码的正式开发地，DSH 用 `link:` 直接加载；平时提交、改代码都在这儿 |
-| GitHub `main`（发版渠道） | 发版时才同步一次的镜像；它的价值是给人下载 Release 里的 tgz，不是开发地 |
+| GitHub（**主仓库**） | 源码、提交历史、Issue、CI（`.github/workflows/ci.yml`） |
+| npm `@qiaoxingchong/dsh-skills-panel` | 正式分发渠道，`插件 → 添加插件` 装的就是它 |
+| GitHub Releases | 备用渠道：每次发版挂 tgz 资产，npm 装不了时用它 |
 | 本仓库 `plugin-source` | 本机旧仓库那一份历史，只有 1 个 commit |
 | 技能快照（本机另一份独立 git 仓库，未发布） | 面板里 61 个技能的只读快照 + 面板数据快照，由那边的 `scripts/sync-panel.ps1` 生成 |
 
