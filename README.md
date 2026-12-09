@@ -107,12 +107,12 @@ node scripts/hub-smoke.mjs     # 客户端：假 React 渲染宽表页面，走�
 | 仓库 / 分支 | 作用 |
 | --- | --- |
 | 本仓库 `main` | 插件源码。本机用 `link:` 挂进 profile，别的机器装 Release 里的 tgz |
-| 本仓库 `plugin-source` | 旧仓库（`E:/DeepSeekWork/dsh-skills-panel`）那一份历史，只有 1 个 commit |
+| 本仓库 `plugin-source` | 本机旧仓库那一份历史，只有 1 个 commit |
 | 技能快照（本机另一份独立 git 仓库，未发布） | 面板里 61 个技能的只读快照 + 面板数据快照，由那边的 `scripts/sync-panel.ps1` 生成 |
 
 ## 历史
 
-插件源码原先在 `E:/DeepSeekWork/dsh-skills-panel`（独立 git 仓库，历史上只有 1 个 commit），2026-12 搬进本仓库，历史保存在分支 `plugin-source`。原因与取舍见 [ADR 0002](docs/adr/0002-plugin-source-lives-here.md)。
+插件源码原先在本机的旧仓库里（独立 git 仓库，历史上只有 1 个 commit），2026-12 搬进本仓库，历史保存在分支 `plugin-source`。原因与取舍见 [ADR 0002](docs/adr/0002-plugin-source-lives-here.md)。
 
 技能快照原先也放在本仓库（`skills/`，43 MB / 2700+ 文件），同月搬去独立仓库，理由见 [ADR 0003](docs/adr/0003-snapshot-out-of-plugin-repo.md)。2026-12 仓库转公开时重写了历史，把 `skills/`、`panel/`、`SKILLS.md` 从所有提交里删干净，所以这份仓库（包括它的历史）不会再带任何第三方技能副本。
 
