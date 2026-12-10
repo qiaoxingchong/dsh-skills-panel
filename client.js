@@ -49,18 +49,20 @@ window.__ModuleLoader__.load({
       hubTitle: '技能库',
       hubSubtitle: '按来源仓库列出本机技能，检查上游新版，可一键更新',
       hubSearch: '搜索技能',
+      hubPath: '技能路径',
+      hubPathAll: '全部路径',
+      hubPathTitle: '按技能目录筛：选哪个目录，就只列那个目录里的技能',
       hubAllRepos: '全部来源',
       hubAllStatus: '全部状态',
       hubColSkill: '技能',
       hubColName: '中文名',
       hubColRepo: '来源仓库',
       hubColStatus: '状态',
-      hubColWhere: '位置',
       hubColUpdated: '更新时间',
-      hubWhereUser: '用户级',
       hubOpenLabels: '打开标签文件',
       hubCount: '共 {total} 个',
       hubNoMatch: '没有匹配的技能',
+      hubEmptyRoot: '这个目录里没有技能',
       hubNoUpdated: '—',
       tokenOpen: 'GitHub 令牌',
       tokenTitle: 'GitHub 令牌',
@@ -111,18 +113,20 @@ window.__ModuleLoader__.load({
       hubTitle: 'Skills',
       hubSubtitle: 'Every local skill by source repo, with an upstream check and one-click update',
       hubSearch: 'Search skills',
+      hubPath: 'Skill path',
+      hubPathAll: 'All paths',
+      hubPathTitle: 'Filter by skill folder: pick a folder to list only the skills inside it',
       hubAllRepos: 'All sources',
       hubAllStatus: 'All states',
       hubColSkill: 'Skill',
       hubColName: '中文名',
       hubColRepo: 'Source repo',
       hubColStatus: 'State',
-      hubColWhere: 'Location',
       hubColUpdated: 'Updated',
-      hubWhereUser: 'user',
       hubOpenLabels: 'Open label file',
       hubCount: '{total} skills',
       hubNoMatch: 'No matching skill',
+      hubEmptyRoot: 'No skill in this folder',
       hubNoUpdated: '—',
       tokenOpen: 'GitHub token',
       tokenTitle: 'GitHub token',
@@ -207,6 +211,8 @@ window.__ModuleLoader__.load({
 .dsh-filters{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .dsh-input,.dsh-select{box-sizing:border-box;height:30px;padding:0 10px;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary);font:inherit;font-size:13px}
 .dsh-input{flex:1 1 220px;min-width:160px}
+/* 路径下拉：选项是目录，允许比别的下拉宽一点，但不吃满整行。 */
+.dsh-select-path{flex:0 1 auto;max-width:320px;min-width:150px}
 .dsh-meta{margin-left:auto;font-size:12px;color:var(--dsw-alias-label-tertiary);white-space:nowrap}
 /* The list is the scroller, not the page: the head, the filters and the footer stay put
    while rows scroll under the sticky header. */
@@ -360,8 +366,8 @@ window.__ModuleLoader__.load({
             summary: typeof item.summary === 'string' ? item.summary : '',
             status: typeof item.status === 'string' ? item.status : 'unknown',
             zh: typeof item.zh === 'object' && item.zh !== null ? item.zh : undefined,
-            location: typeof item.location === 'string' ? item.location : '',
-            locationKind: typeof item.locationKind === 'string' ? item.locationKind : 'user',
+            root: typeof item.root === 'string' ? item.root : '',
+            rootLabel: typeof item.rootLabel === 'string' ? item.rootLabel : '',
             updatedAt: typeof item.updatedAt === 'string' ? item.updatedAt : '',
             repoLabel: typeof group.repoUrl === 'string' && group.repoUrl !== '' ? group.label : '',
             repoUrl: typeof group.repoUrl === 'string' ? group.repoUrl : '',
@@ -389,6 +395,7 @@ window.__ModuleLoader__.load({
       const [tokenMsg, setTokenMsg] = useState('')
       const [tokenMsgWarn, setTokenMsgWarn] = useState(false)
       const [query, setQuery] = useState('')
+      const [root, setRoot] = useState('')
       const [repo, setRepo] = useState('')
       const [state, setState] = useState('')
       const [room, setRoom] = useState(0)
@@ -576,8 +583,44 @@ window.__ModuleLoader__.load({
         return [...seen.entries()].sort((left, right) => right[1] - left[1])
       }, [rows])
 
+      // 路径下拉的选项：宿主扫过的技能目录（`~/.agents/skills`、`~/.dsh/skills`、工作区的同名
+      // 目录），每个带一条「这个目录里现在有几条技能」。宿主还是旧版（行里没有 root）时只留
+      // 「全部路径」：那样下拉不会给出一个筛不到任何东西的目录。
+      const places = useMemo(() => {
+        const listed = data !== null && Array.isArray(data.places) ? data.places : []
+        const counts = new Map()
+        for (const row of rows) {
+          if (row.root === '') continue
+          counts.set(row.root, (counts.get(row.root) ?? 0) + 1)
+        }
+        const found = []
+        const seen = new Set()
+        const push = (path, label) => {
+          if (path === '' || seen.has(path)) return
+          seen.add(path)
+          found.push({ path, label: label !== '' ? label : path, count: counts.get(path) ?? 0 })
+        }
+        if (rows.some((row) => row.root !== '')) {
+          for (const place of listed) {
+            const one = place !== null && typeof place === 'object' ? place : {}
+            push(typeof one.path === 'string' ? one.path : '', typeof one.label === 'string' ? one.label : '')
+          }
+        }
+        for (const row of rows) push(row.root, row.rootLabel)
+        return found
+      }, [data, rows])
+
+      // 扫到的目录可能变（工作区在不同的机器上打开、目录被删）：手里那条路径不在了就退回全部。
+      useEffect(() => {
+        if (root === '') return
+        if (places.some((place) => place.path === root)) return
+        setRoot('')
+      }, [places, root])
+
       const needle = query.trim().toLowerCase()
+      // 路径下拉只收窄现有行：选哪个目录，就只看那个目录里的技能（同名技能按首次扫到的目录算）。
       const shown = rows.filter((row) => {
+        if (root !== '' && row.root !== root) return false
         if (repo !== '' && row.repoLabel !== repo) return false
         if (state !== '' && row.status !== state) return false
         if (needle === '') return true
@@ -688,6 +731,20 @@ window.__ModuleLoader__.load({
             setQuery(event.target.value)
           },
         }),
+        h(
+          'select',
+          {
+            className: 'dsh-select dsh-select-path',
+            value: root,
+            'aria-label': t('hubPath'),
+            title: t('hubPathTitle'),
+            onChange: (event) => {
+              setRoot(event.target.value)
+            },
+          },
+          h('option', { value: '' }, t('hubPathAll')),
+          ...places.map((place) => h('option', { value: place.path, key: place.path }, `${place.label} · ${place.count}`)),
+        ),
         h(
           'select',
           {
@@ -858,7 +915,9 @@ window.__ModuleLoader__.load({
         if (total === 0) {
           return h('div', { className: 'dsh-empty' }, h('span', null, t('empty')), h('span', null, t('emptyHint')))
         }
-        if (shown.length === 0) return h('div', { className: 'dsh-empty' }, t('hubNoMatch'))
+        if (shown.length === 0) {
+          return h('div', { className: 'dsh-empty' }, root === '' ? t('hubNoMatch') : t('hubEmptyRoot'))
+        }
         return h(
           'table',
           { className: 'dsh-table' },
@@ -872,7 +931,6 @@ window.__ModuleLoader__.load({
               column('name', t('hubColName')),
               column('repo', t('hubColRepo')),
               column('state', t('hubColStatus')),
-              column('where', t('hubColWhere')),
               column('updated', t('hubColUpdated')),
             ),
           ),
@@ -883,10 +941,6 @@ window.__ModuleLoader__.load({
               const statusClass =
                 row.status === 'stale' ? ' dsh-state-stale' : row.status === 'fresh' ? ' dsh-state-fresh' : ''
               const title = row.zh?.description || row.summary || row.slug
-              const where =
-                row.locationKind === 'workspace' && row.location !== ''
-                  ? row.location
-                  : t('hubWhereUser')
               return h(
                 'tr',
                 { className: 'dsh-tr', key: `${row.groupKey}:${row.slug}` },
@@ -937,7 +991,6 @@ window.__ModuleLoader__.load({
                       : null,
                   ),
                 ),
-                h('td', { className: 'dsh-td' }, h('span', { className: 'dsh-state' }, where)),
                 h('td', { className: 'dsh-td' }, h('span', { className: 'dsh-state' }, row.updatedAt === '' ? t('hubNoUpdated') : row.updatedAt)),
               )
             }),

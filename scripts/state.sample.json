@@ -4,6 +4,20 @@
     "C:\\Users\\Administrator\\.agents\\skills",
     "C:\\Users\\Administrator\\.dsh\\skills"
   ],
+  "places": [
+    {
+      "path": "C:\\Users\\Administrator\\.agents\\skills",
+      "kind": "user",
+      "title": "",
+      "label": "~/.agents/skills"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\.dsh\\skills",
+      "kind": "user",
+      "title": "",
+      "label": "~/.dsh/skills"
+    }
+  ],
   "total": 61,
   "updates": 0,
   "checkedAt": "2026-11-28T08:31:36.228Z",
@@ -52,6 +66,8 @@
           "summary": "Review the changes since a fixed point (commit…",
           "version": "",
           "status": "fresh",
+          "root": "C:\\Users\\Administrator\\.agents\\skills",
+          "rootLabel": "~/.agents/skills",
           "zh": {
             "name": "代码评审",
             "description": "从某个基点起，按「仓库规范」和「需求规格」两条线并行评审改动",
@@ -294,6 +310,8 @@
           "summary": "Test-driven development. Use when the user wan…",
           "version": "",
           "status": "fresh",
+          "root": "C:\\Users\\Administrator\\.agents\\skills",
+          "rootLabel": "~/.agents/skills",
           "zh": {
             "name": "测试驱动",
             "description": "先写测试再实现：红、绿、重构",

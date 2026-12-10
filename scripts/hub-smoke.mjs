@@ -50,9 +50,9 @@ face.apply({
 })
 
 // HubPage's useState order: data, phase, error, checking, updating, confirming, note,
-// tokenOpen, tokenInfo, tokenDraft, tokenBusy, tokenMsg, tokenMsgWarn, query, repo, state,
-// room. The last two fall through to their own seeds ('' and 0 = "not measured yet"), which is
-// what the offline render wants: the measured page height only exists in a real browser.
+// tokenOpen, tokenInfo, tokenDraft, tokenBusy, tokenMsg, tokenMsgWarn, query, root, repo,
+// state, room. The last three fall through to their own seeds ('' and 0 = "not measured yet"),
+// which is what the offline render wants: the measured page height only exists in a real browser.
 const HUB_BASE = [state, 'ready', '', false, false, false, '']
 const HUB_TAIL = [false, null, '', false, '', false, '', '']
 
@@ -107,6 +107,15 @@ checks.push(['页面标题', closed.text.includes('技能库')])
 checks.push(['检查更新按钮', closed.text.includes('检查更新')])
 checks.push(['令牌按钮', closed.text.includes('GitHub 令牌')])
 checks.push(['未展开时没有输入框', !closed.text.includes('ghp_… 或 github_pat_…')])
+checks.push(['路径下拉带全部路径', closed.text.includes('全部路径') && closed.text.includes('~/.agents/skills · 2')])
+checks.push(['路径下拉列出别的技能目录', closed.text.includes('~/.dsh/skills · 0')])
+checks.push(['表格不再有位置列', !closed.text.includes('位置') && !closed.text.includes('用户级')])
+
+// 选一条别的路径：只有落在那个目录里的技能留下来
+const byRoot = renderHub({ 14: 'C:\\Users\\Administrator\\.agents\\skills' })
+checks.push(['按路径下拉只剩该目录', byRoot.text.includes('测试驱动') && !byRoot.text.includes('参谋长')])
+const byOther = renderHub({ 14: 'C:\\Users\\Administrator\\.dsh\\skills' })
+checks.push(['空目录说得清楚', byOther.text.includes('这个目录里没有技能')])
 
 const openFile = renderHub({
   7: true,

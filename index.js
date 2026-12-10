@@ -590,6 +590,19 @@ function readLabels(home) {
   }
 }
 
+/**
+ * One skill folder as `~/...`, so the panel can show where a skill actually lives without
+ * printing the whole drive path. A folder outside the home tree is left absolute.
+ */
+function shortPathOf(home, path) {
+  const clean = String(path).replace(/\\/g, '/')
+  const root = String(home).replace(/\\/g, '/').replace(/\/+$/, '')
+  if (root !== '' && clean.toLowerCase().startsWith(`${root.toLowerCase()}/`)) {
+    return `~/${clean.slice(root.length + 1)}`
+  }
+  return clean
+}
+
 /** The hover text: an explicit label first, else a description that is already Chinese. */
 function zhOf(skill, labels) {
   const explicit = labels[skill.slug]
@@ -755,6 +768,8 @@ function buildState(home, workspace, scope) {
       repoLabel: label,
       repoUrl,
       localPath: skill.dir,
+      rootPath: skill.rootPath,
+      rootLabel: shortPathOf(home, skill.rootPath),
       locationKind: skill.locationKind,
       location: skill.location,
       updatedAt: entry === undefined ? '' : (entry.updatedAt ?? ''),
@@ -768,6 +783,8 @@ function buildState(home, workspace, scope) {
       summary: row.summary,
       version: row.version,
       status: row.status,
+      root: row.rootPath,
+      rootLabel: row.rootLabel,
       locationKind: row.locationKind,
       location: row.location,
       updatedAt: row.updatedAt,
@@ -784,7 +801,13 @@ function buildState(home, workspace, scope) {
   return {
     ok: true,
     roots: scan.roots,
-    places: scan.places.map((place) => ({ path: place.path, kind: place.kind, title: place.title })),
+    places: scan.places.map((place) => ({
+      path: place.path,
+      kind: place.kind,
+      title: place.title,
+      // 面板的路径下拉直接显示这一串，不用把盘符路径摊在脸上。
+      label: shortPathOf(home, place.path),
+    })),
     scope: scope === 'all' ? 'all' : 'workspace',
     total: items.length,
     updates,

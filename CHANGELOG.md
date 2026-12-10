@@ -4,7 +4,11 @@
 
 ## [Unreleased]
 
+### 新增
+- 筛选行加「技能路径」下拉：选项是宿主扫过的技能目录（`~/.agents/skills`、`~/.dsh/skills`、各工作区同名目录，各带条数），选哪个就只列那个目录里的技能，选「全部路径」回到全部。
+
 ### 变更
+- 宽表去掉「位置」列（六列变五列）：位置改由「技能路径」下拉承担，表格不再占一列放路径。
 - 包名改为 `@qiaoxingchong/dsh-skills-panel`（原 `dsh-skills-panel` 在 npm 上已被占用），准备发布带 scope 的公开包。
 - 补 MIT 许可证、本变更记录、GitHub Actions 的 CI（语法检查 + 打包内容 + 客户端自检）。
 
