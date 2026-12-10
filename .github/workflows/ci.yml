@@ -11,6 +11,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          # 变更记录守卫要比一段历史（HEAD~1、或 PR 的基线），浅克隆比不了。
+          fetch-depth: 0
 
       - uses: actions/setup-node@v4
         with:
@@ -21,9 +24,20 @@ jobs:
           node --check index.js
           node --check client.js
           node -e "JSON.parse(require('node:fs').readFileSync('package.json','utf8'))"
+          node -e "JSON.parse(require('node:fs').readFileSync('scripts/state.sample.json','utf8'))"
 
       - name: 会打包进 npm 的文件
         run: npm pack --dry-run
 
       - name: 客户端自检（宽表页面）
         run: node scripts/hub-smoke.mjs
+
+      # 机械类规则：feat/fix 提交必须同时改 CHANGELOG.md（判断类规则在 CODING_STANDARDS.md）
+      - name: 变更记录与 feat/fix 提交对得上
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            git fetch --no-tags origin "${{ github.base_ref }}"
+            node scripts/changelog-guard.mjs "origin/${{ github.base_ref }}..HEAD"
+          else
+            node scripts/changelog-guard.mjs "HEAD~1..HEAD"
+          fi

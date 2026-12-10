@@ -15,6 +15,11 @@
   "publishConfig": {
     "access": "public"
   },
+  "scripts": {
+    "check": "node --check index.js && node --check client.js && node scripts/hub-smoke.mjs",
+    "smoke:host": "node scripts/smoke.mjs state",
+    "changelog:guard": "node scripts/changelog-guard.mjs"
+  },
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",

@@ -4,7 +4,7 @@ DSH 的「技能库」插件：把本机装着的能力技能按来源仓库列�
 
 - **一个入口**：左侧栏「全局面板」→「技能库」。设置页与右侧栏页签两个入口已按需求移除，见 [ADR 0005](docs/adr/0005-left-panel-only.md)。
 - **一张宽表**：技能名 + 中文标题与描述、来源仓库（GitHub 图标可点开）、状态、更新时间。表头固定，列表在卡片里滚动，页脚常驻。
-- **筛技能**：搜索框按技能名、中文名、描述、来源仓库找；旁边「技能路径」下拉列出扫过的技能目录（`~/.agents/skills`、`~/.dsh/skills`、工作区的同名目录，各带条数），选哪个就只看那个目录里的技能；再按来源仓库和状态筛。
+- **筛技能**：搜索框按技能名、中文名、描述、来源仓库找；旁边「技能路径」下拉列出扫过的技能目录（`~/.agents/skills`、`~/.dsh/skills`、工作区的同名目录，各带条数），选哪个就只看那个目录里的技能；再按来源仓库和状态筛。筛窄了页脚会变成 `共 2/61 个`。
 - **检查上游**：拿登记表里的目录 hash 和 GitHub 仓库 head 比对。免 token 每小时 60 次，带 token 5000 次，同一批扫描并发只跑一次。
 - **一键更新**：按上游文件树重新拉一遍，直接覆盖本地技能目录；更新完那几行当场变成「最新」。
 - **中文不改正文**：中文名与描述来自侧置的 `labels.json`，SKILL.md 一个字节都不动；没有标签的技能在检查时顺手补译。
@@ -86,7 +86,9 @@ gh release upload vX.Y.Z ..\SkillManagement-dist\dsh-skills-panel.tgz --clobber
 | [client.js](client.js) | 客户端：左侧栏全局面板的宽表（`HubPage` + 全部 CSS / 中文文案），表头 sticky、卡片自己滚，页脚是「打开标签文件」和「GitHub 令牌」 |
 | [package.json](package.json) · [cordis.patch.yml](cordis.patch.yml) | 插件清单：bundle patch、client 注入、exports |
 | `locale/` | 插件名与描述的 i18n |
-| [scripts/smoke.mjs](scripts/smoke.mjs) · [scripts/hub-smoke.mjs](scripts/hub-smoke.mjs) | 离线自检：宿主接口 / 宽表页面（列表、令牌展开态、旧宿主），[state.sample.json](scripts/state.sample.json) 是状态种子 |
+| [scripts/smoke.mjs](scripts/smoke.mjs) · [scripts/hub-smoke.mjs](scripts/hub-smoke.mjs) | 离线自检：宿主接口 / 宽表页面（列数、技能路径下拉、空态、令牌展开态、旧宿主），[state.sample.json](scripts/state.sample.json) 是照 `/state` 真实形状做的状态种子 |
+| [scripts/changelog-guard.mjs](scripts/changelog-guard.mjs) | CI 守卫：`feat:` / `fix:` 提交必须同时改 [CHANGELOG.md](CHANGELOG.md) |
+| [CODING_STANDARDS.md](CODING_STANDARDS.md) | 判断类规范，`/code-review` 的 Standards 轴按它判；机械类的已经写成 `npm run check` 与 CI |
 | `docs/` | [插件使用与配置说明](docs/plugin-readme.md)、`docs/adr/` |
 
 本仓库只放插件代码。技能快照不随这里分发：它是本机另一份独立的 git 仓库，用来对比升级前后的差异，见 [ADR 0003](docs/adr/0003-snapshot-out-of-plugin-repo.md)。
@@ -94,9 +96,11 @@ gh release upload vX.Y.Z ..\SkillManagement-dist\dsh-skills-panel.tgz --clobber
 ## 开发
 
 ```powershell
+npm run check                  # 两个文件的语法 + 客户端自检，提交前跑这个
 node scripts/smoke.mjs         # 宿主侧：用假 ctx 挂上插件，打一遍 /dsh-skills-panel/* 接口
 node scripts/smoke.mjs info    # 宿主侧：只看 token 来源与 GitHub 剩余额度
 node scripts/hub-smoke.mjs     # 客户端：假 React 渲染宽表页面，走一遍树
+node scripts/changelog-guard.mjs "HEAD~1..HEAD"   # CHANGELOG 守卫，CI 里也跑
 ```
 
 都是离线自检，不联网、不碰真实技能目录。

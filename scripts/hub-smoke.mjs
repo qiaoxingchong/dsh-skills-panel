@@ -68,6 +68,7 @@ function renderHub(overrides) {
   const attrs = new Map()
   const hrefs = new Set()
   const disabled = new Set()
+  let columns = 0
   const walk = (node) => {
     if (node === null || node === undefined || node === false || node === true) return
     if (typeof node === 'string' || typeof node === 'number') {
@@ -84,6 +85,7 @@ function renderHub(overrides) {
         return
       }
       if (node.type === 'button' && node.props.disabled === true) disabled.add(String(node.props.children))
+      if (node.type === 'th') columns += 1
       if (typeof node.props.className === 'string') {
         for (const one of node.props.className.split(/\s+/)) if (one !== '') classes.add(one)
       }
@@ -98,24 +100,51 @@ function renderHub(overrides) {
     }
   }
   walk(render())
-  return { text: text.join(' | '), classes, attrs, hrefs, disabled }
+  return { text: text.join(' | '), classes, attrs, hrefs, disabled, columns }
 }
 
 const checks = []
+
+// 夹具必须和宿主的 /state 同形：每条技能都带 root/rootLabel，且每个 root 都在 places 里。
+// 这里歪了，下面关于下拉条数与筛选的断言就只是在测一个真机上不存在的形状。
+const sampleRows = state.groups.flatMap((group) => group.items)
+const samplePlaces = new Set((state.places ?? []).map((place) => place.path))
+checks.push([
+  '夹具每条技能都带根目录',
+  sampleRows.every(
+    (row) =>
+      typeof row.root === 'string' &&
+      row.root !== '' &&
+      typeof row.rootLabel === 'string' &&
+      row.rootLabel !== '' &&
+      samplePlaces.has(row.root),
+  ),
+])
+
 const closed = renderHub({ 7: false })
 checks.push(['页面标题', closed.text.includes('技能库')])
 checks.push(['检查更新按钮', closed.text.includes('检查更新')])
 checks.push(['令牌按钮', closed.text.includes('GitHub 令牌')])
 checks.push(['未展开时没有输入框', !closed.text.includes('ghp_… 或 github_pat_…')])
-checks.push(['路径下拉带全部路径', closed.text.includes('全部路径') && closed.text.includes('~/.agents/skills · 2')])
-checks.push(['路径下拉列出别的技能目录', closed.text.includes('~/.dsh/skills · 0')])
-checks.push(['表格不再有位置列', !closed.text.includes('位置') && !closed.text.includes('用户级')])
+checks.push(['路径下拉带全部路径', closed.text.includes('全部路径')])
+checks.push(['路径下拉带用户级目录条数', closed.text.includes('~/.agents/skills · 59')])
+checks.push(['路径下拉带空目录', closed.text.includes('~/.dsh/skills · 0')])
+checks.push(['路径下拉带工作区目录', closed.text.includes('E:/SkillManagement/.agents/skills · 2')])
+checks.push(['表格五列（没有位置列）', closed.columns === 5])
 
-// 选一条别的路径：只有落在那个目录里的技能留下来
-const byRoot = renderHub({ 14: 'C:\\Users\\Administrator\\.agents\\skills' })
-checks.push(['按路径下拉只剩该目录', byRoot.text.includes('测试驱动') && !byRoot.text.includes('参谋长')])
-const byOther = renderHub({ 14: 'C:\\Users\\Administrator\\.dsh\\skills' })
-checks.push(['空目录说得清楚', byOther.text.includes('这个目录里没有技能')])
+// 选一个工作区目录：只剩落在那里面的两条，页脚计数跟着收窄
+const byWork = renderHub({ 14: 'E:\\SkillManagement\\.agents\\skills' })
+checks.push([
+  '按路径下拉只剩该目录',
+  byWork.text.includes('测试驱动') && byWork.text.includes('代码评审') && !byWork.text.includes('参谋长'),
+])
+checks.push(['页脚计数跟筛选走', byWork.text.includes('共 2/61 个')])
+
+// 目录本身是空的 vs 目录里有、只是被别的条件筛掉了：两句话不能混
+const byEmpty = renderHub({ 14: 'C:\\Users\\Administrator\\.dsh\\skills' })
+checks.push(['空目录说得清楚', byEmpty.text.includes('这个目录里没有技能')])
+const bySearch = renderHub({ 13: 'zzz' })
+checks.push(['筛空不等于目录空', bySearch.text.includes('没有匹配的技能') && !bySearch.text.includes('这个目录里没有技能')])
 
 const openFile = renderHub({
   7: true,

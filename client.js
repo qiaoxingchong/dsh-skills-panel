@@ -13,6 +13,8 @@ window.__ModuleLoader__.load({
     const h = React.createElement
     const { useCallback, useEffect, useMemo, useRef, useState } = React
 
+    // 短名只当 slot 行 id、日志前缀和 locale 键用；模块 id（上面那行 scoped 名）才是包名。
+    // 两者故意不同：行 id 是用户在左侧栏里认的那一行，换包名不该把它换掉。
     const PACKAGE = 'dsh-skills-panel'
     const BASE = '/dsh-skills-panel'
     /** 一键去 GitHub 生成令牌：classic 默认勾上 public_repo（只读公开仓库就够了）。 */
@@ -61,6 +63,7 @@ window.__ModuleLoader__.load({
       hubColUpdated: '更新时间',
       hubOpenLabels: '打开标签文件',
       hubCount: '共 {total} 个',
+      hubCountOf: '共 {shown}/{total} 个',
       hubNoMatch: '没有匹配的技能',
       hubEmptyRoot: '这个目录里没有技能',
       hubNoUpdated: '—',
@@ -125,6 +128,7 @@ window.__ModuleLoader__.load({
       hubColUpdated: 'Updated',
       hubOpenLabels: 'Open label file',
       hubCount: '{total} skills',
+      hubCountOf: '{shown}/{total} skills',
       hubNoMatch: 'No matching skill',
       hubEmptyRoot: 'No skill in this folder',
       hubNoUpdated: '—',
@@ -355,6 +359,17 @@ window.__ModuleLoader__.load({
 
     /* ── 技能库：左侧栏全局面板的宽表，唯一的入口 ──────────────────── */
 
+    /** 一组行按某个字段计数（空值不算）：来源仓库下拉和技能路径下拉共用这一个口径。 */
+    function tallyOf(rows, pick) {
+      const counts = new Map()
+      for (const row of rows) {
+        const key = pick(row)
+        if (key === '') continue
+        counts.set(key, (counts.get(key) ?? 0) + 1)
+      }
+      return counts
+    }
+
     function flattenOf(data) {
       const groups = data !== null && Array.isArray(data.groups) ? data.groups : []
       const rows = []
@@ -574,25 +589,16 @@ window.__ModuleLoader__.load({
       const total = data !== null && typeof data.total === 'number' ? data.total : rows.length
       const updates = data !== null && typeof data.updates === 'number' ? data.updates : 0
       const checkedAt = data === null ? '' : clockOf(data.checkedAt)
-      const repos = useMemo(() => {
-        const seen = new Map()
-        for (const row of rows) {
-          if (row.repoLabel === '') continue
-          seen.set(row.repoLabel, (seen.get(row.repoLabel) ?? 0) + 1)
-        }
-        return [...seen.entries()].sort((left, right) => right[1] - left[1])
-      }, [rows])
+      const repos = useMemo(
+        () => [...tallyOf(rows, (row) => row.repoLabel).entries()].sort((left, right) => right[1] - left[1]),
+        [rows],
+      )
 
       // 路径下拉的选项：宿主扫过的技能目录（`~/.agents/skills`、`~/.dsh/skills`、工作区的同名
-      // 目录），每个带一条「这个目录里现在有几条技能」。宿主还是旧版（行里没有 root）时只留
-      // 「全部路径」：那样下拉不会给出一个筛不到任何东西的目录。
+      // 目录），每个带一条「这个目录里现在有几条技能」，和表格用的是同一个计数。
       const places = useMemo(() => {
         const listed = data !== null && Array.isArray(data.places) ? data.places : []
-        const counts = new Map()
-        for (const row of rows) {
-          if (row.root === '') continue
-          counts.set(row.root, (counts.get(row.root) ?? 0) + 1)
-        }
+        const counts = tallyOf(rows, (row) => row.root)
         const found = []
         const seen = new Set()
         const push = (path, label) => {
@@ -600,7 +606,8 @@ window.__ModuleLoader__.load({
           seen.add(path)
           found.push({ path, label: label !== '' ? label : path, count: counts.get(path) ?? 0 })
         }
-        if (rows.some((row) => row.root !== '')) {
+        // 一行都没有 root 说明宿主还是旧版：不给一个筛不到任何东西的空下拉，列表照常能用。
+        if (counts.size > 0) {
           for (const place of listed) {
             const one = place !== null && typeof place === 'object' ? place : {}
             push(typeof one.path === 'string' ? one.path : '', typeof one.label === 'string' ? one.label : '')
@@ -630,8 +637,13 @@ window.__ModuleLoader__.load({
         return haystack.includes(needle)
       })
 
+      // 选中的目录本身有没有技能：决定筛空时说「这个目录里没有技能」还是「没有匹配的技能」。
+      const rootCount = root === '' ? 0 : (places.find((place) => place.path === root)?.count ?? 0)
+
       const meta = [
-        t('hubCount', { total: String(total) }),
+        shown.length === total
+          ? t('hubCount', { total: String(total) })
+          : t('hubCountOf', { shown: String(shown.length), total: String(total) }),
         t('metaUpdates', { updates: String(updates) }),
         checkedAt === '' ? t('metaUnchecked') : t('metaChecked', { at: checkedAt }),
       ].join(' · ')
@@ -731,20 +743,22 @@ window.__ModuleLoader__.load({
             setQuery(event.target.value)
           },
         }),
-        h(
-          'select',
-          {
-            className: 'dsh-select dsh-select-path',
-            value: root,
-            'aria-label': t('hubPath'),
-            title: t('hubPathTitle'),
-            onChange: (event) => {
-              setRoot(event.target.value)
-            },
-          },
-          h('option', { value: '' }, t('hubPathAll')),
-          ...places.map((place) => h('option', { value: place.path, key: place.path }, `${place.label} · ${place.count}`)),
-        ),
+        places.length === 0
+          ? null
+          : h(
+              'select',
+              {
+                className: 'dsh-select dsh-select-path',
+                value: root,
+                'aria-label': t('hubPath'),
+                title: t('hubPathTitle'),
+                onChange: (event) => {
+                  setRoot(event.target.value)
+                },
+              },
+              h('option', { value: '' }, t('hubPathAll')),
+              ...places.map((place) => h('option', { value: place.path, key: place.path }, `${place.label} · ${place.count}`)),
+            ),
         h(
           'select',
           {
@@ -916,7 +930,9 @@ window.__ModuleLoader__.load({
           return h('div', { className: 'dsh-empty' }, h('span', null, t('empty')), h('span', null, t('emptyHint')))
         }
         if (shown.length === 0) {
-          return h('div', { className: 'dsh-empty' }, root === '' ? t('hubNoMatch') : t('hubEmptyRoot'))
+          // 只有目录本身是空的才这么说；被搜索或来源/状态筛掉时仍是「没有匹配」。
+          const emptyHere = root !== '' && rootCount === 0
+          return h('div', { className: 'dsh-empty' }, emptyHere ? t('hubEmptyRoot') : t('hubNoMatch'))
         }
         return h(
           'table',
