@@ -7,7 +7,7 @@
 ## 用起来
 
 1. 左侧栏点「全局面板」，选「技能库」（常用可以固定在左侧栏上），整页打开宽表；
-2. 顶部是标题和一行副标题，右上角两个按钮：**检查更新**（GitHub API；免 token 每小时 60 次，带 token 5000 次）和 **GitHub 令牌**；
+2. 顶部是标题和一行副标题，右上角三个按钮：**检查更新**（GitHub API；免 token 每小时 60 次，带 token 5000 次）、**补中文**（只翻缺标签的技能，用默认模型，一次 25 条，不碰 GitHub 额度）和 **GitHub 令牌**；
 3. 下面一行是搜索框、技能路径下拉、来源仓库筛选、状态筛选，右侧 `共 61 个 · 0 个有新版 · 检查于 15:38`（筛窄了会变成 `共 2/61 个`）。搜索框找技能名 / 中文名 / 描述 / 来源仓库；「技能路径」下拉列出宿主扫过的技能目录（`~/.agents/skills`、`~/.dsh/skills`、各工作区的同名目录，选项后面跟该目录里的条数），选一个就只列那个目录里的技能，选「全部路径」回到全部；目录本身是空的时候表里说「这个目录里没有技能」，只是被别的条件筛掉则说「没有匹配的技能」；
 4. 表格五列：技能（含中文标题与两行中文描述，来源是侧置标签表，SKILL.md 一个字都不改）、中文名、来源仓库（GitHub 图标直接打开仓库）、状态、更新时间；表头 sticky，卡片自己滚，页脚常驻；
 5. 有新版的行末尾是「更新」；全部更新走底部那条确认后直接覆盖本地技能目录——不再留旧版备份（要回退就去 GitHub 上拉那次 commit）；
@@ -17,7 +17,7 @@
 
 ## 自检
 
-- 宿主侧：`GET /dsh-skills-panel/state?workspace=<路径>` 返回面板数据（`&scope=all` 连所有已注册工作区一起扫，宽表页用的就是这个）；`POST /dsh-skills-panel/check` 联网检查（同一 workspace+scope 并发时只跑一个）；`POST /dsh-skills-panel/update` 更新；`POST /dsh-skills-panel/open`（body `{"target":"labels"}`）用记事本打开标签文件；`GET /dsh-skills-panel/info` 看 token 来源与剩余额度；`POST /dsh-skills-panel/token` 写/清除 GitHub 令牌。
+- 宿主侧：`GET /dsh-skills-panel/state?workspace=<路径>` 返回面板数据（`&scope=all` 连所有已注册工作区一起扫，宽表页用的就是这个）；`POST /dsh-skills-panel/check` 联网检查（同一 workspace+scope 并发时只跑一个）；`POST /dsh-skills-panel/update` 更新；`POST /dsh-skills-panel/translate` 只补中文标签（不查 GitHub）；`POST /dsh-skills-panel/open`（body `{"target":"labels"}`）用记事本打开标签文件；`GET /dsh-skills-panel/info` 看 token 来源与剩余额度；`POST /dsh-skills-panel/token` 写/清除 GitHub 令牌。
 - 客户端：页面加载后客户端会 `POST /dsh-skills-panel/hello` 一次，`GET /dsh-skills-panel/client` 能看到 `{ entry: true }` 就说明那一行和页面注册成功。
 - 写接口要求 `x-skills-panel: 1` 请求头（挡掉普通网页的跨站表单/简单请求），所以只能用本插件页面或带该头的脚本调用。
 
@@ -52,6 +52,6 @@
 - **新技能自动补中文**：点面板右上角的检查（`POST /dsh-skills-panel/check`）时，宿主会先找出「没有中文标签、frontmatter 描述也不是中文」的技能，用**当前 profile 的默认模型**翻一批（每次最多 25 个），写回 `labels.json`，面板底部会提示「已自动补 N 条中文标签」。
   - 模型来自 `agentDefaultModel.currentSelection()`（本机是 `dsh-opencode-go/deepseek-v4.1-flash`），走宿主 `llm` 服务，不额外配 key；只翻缺的那几条，翻过的不会重复花钱。
   - 翻译失败不影响检查结果：状态照常更新，提示里会写「自动翻译失败：原因」，下次再点继续。
-  - 只想翻译、不联网检查：`POST /dsh-skills-panel/translate`（同样要 `x-skills-panel: 1`）。
+  - 只想翻译、不联网检查：点右上角 **补中文**，或者 `POST /dsh-skills-panel/translate`（同样要 `x-skills-panel: 1`）。
   - 手工改过的译名不会被覆盖：已有条目的 slug 不会出现在待翻列表里。
 - 不依赖任何第三方插件：入口是本插件自己注册的 slot（`sidebar.panellist` + `main`）；宿主没提供 slots 服务时控制台会有一行提示，其余接口照常工作。

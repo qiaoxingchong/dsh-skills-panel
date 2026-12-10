@@ -49,11 +49,11 @@ face.apply({
   effect: (callback) => callback(),
 })
 
-// HubPage's useState order: data, phase, error, checking, updating, confirming, note,
-// tokenOpen, tokenInfo, tokenDraft, tokenBusy, tokenMsg, tokenMsgWarn, query, root, repo,
+// HubPage's useState order: data, phase, error, checking, translating, updating, confirming,
+// note, tokenOpen, tokenInfo, tokenDraft, tokenBusy, tokenMsg, tokenMsgWarn, query, root, repo,
 // state, room. The last three fall through to their own seeds ('' and 0 = "not measured yet"),
 // which is what the offline render wants: the measured page height only exists in a real browser.
-const HUB_BASE = [state, 'ready', '', false, false, false, '']
+const HUB_BASE = [state, 'ready', '', false, false, false, false, '']
 const HUB_TAIL = [false, null, '', false, '', false, '', '']
 
 function renderHub(overrides) {
@@ -121,7 +121,7 @@ checks.push([
   ),
 ])
 
-const closed = renderHub({ 7: false })
+const closed = renderHub({ 8: false })
 checks.push(['页面标题', closed.text.includes('技能库')])
 checks.push(['检查更新按钮', closed.text.includes('检查更新')])
 checks.push(['令牌按钮', closed.text.includes('GitHub 令牌')])
@@ -131,9 +131,20 @@ checks.push(['路径下拉带用户级目录条数', closed.text.includes('~/.ag
 checks.push(['路径下拉带空目录', closed.text.includes('~/.dsh/skills · 0')])
 checks.push(['路径下拉带工作区目录', closed.text.includes('E:/SkillManagement/.agents/skills · 2')])
 checks.push(['表格五列（没有位置列）', closed.columns === 5])
+checks.push(['补中文按钮', closed.text.includes('补中文') && !closed.disabled.has('补中文')])
+
+// 翻译中：按钮换成「翻译中…」且被禁用，检查和更新那两条也一样等着
+const whileTranslating = renderHub({ 4: true })
+checks.push([
+  '翻译中禁用翻译按钮',
+  whileTranslating.text.includes('翻译中…') && whileTranslating.disabled.has('翻译中…') && whileTranslating.disabled.has('检查更新'),
+])
+// 翻译完有回执
+const afterTranslate = renderHub({ 7: '补了 3 条中文标签。' })
+checks.push(['翻译回执写在状态行', afterTranslate.text.includes('补了 3 条中文标签。')])
 
 // 选一个工作区目录：只剩落在那里面的两条，页脚计数跟着收窄
-const byWork = renderHub({ 14: 'E:\\SkillManagement\\.agents\\skills' })
+const byWork = renderHub({ 15: 'E:\\SkillManagement\\.agents\\skills' })
 checks.push([
   '按路径下拉只剩该目录',
   byWork.text.includes('测试驱动') && byWork.text.includes('代码评审') && !byWork.text.includes('参谋长'),
@@ -141,14 +152,14 @@ checks.push([
 checks.push(['页脚计数跟筛选走', byWork.text.includes('共 2/61 个')])
 
 // 目录本身是空的 vs 目录里有、只是被别的条件筛掉了：两句话不能混
-const byEmpty = renderHub({ 14: 'C:\\Users\\Administrator\\.dsh\\skills' })
+const byEmpty = renderHub({ 15: 'C:\\Users\\Administrator\\.dsh\\skills' })
 checks.push(['空目录说得清楚', byEmpty.text.includes('这个目录里没有技能')])
-const bySearch = renderHub({ 13: 'zzz' })
+const bySearch = renderHub({ 14: 'zzz' })
 checks.push(['筛空不等于目录空', bySearch.text.includes('没有匹配的技能') && !bySearch.text.includes('这个目录里没有技能')])
 
 const openFile = renderHub({
-  7: true,
-  8: {
+  8: true,
+  9: {
     version: '0.2.2',
     features: ['token', 'token-file-first'],
     tokenSource: 'file',
@@ -174,8 +185,8 @@ checks.push(['新宿主时保存可用', !openFile.disabled.has('保存')])
 checks.push(['按钮带 aria-expanded', openFile.attrs.get('aria-expanded') === 'true'])
 
 const openNone = renderHub({
-  7: true,
-  8: {
+  8: true,
+  9: {
     version: '0.2.2',
     features: ['token'],
     tokenSource: 'none',
@@ -187,8 +198,8 @@ const openNone = renderHub({
 checks.push(['免登录状态', openNone.text.includes('当前：免登录，每小时 60 次')])
 
 const openRejected = renderHub({
-  7: true,
-  8: {
+  8: true,
+  9: {
     version: '0.2.2',
     features: ['token'],
     tokenSource: 'file',
@@ -196,13 +207,13 @@ const openRejected = renderHub({
     hasTokenFile: true,
     rate: { limit: 0, remaining: 0, status: 401 },
   },
-  11: '已保存，下一次检查就用新令牌。',
+  12: '已保存，下一次检查就用新令牌。',
 })
 checks.push(['401 会被写明', openRejected.text.includes('被 GitHub 拒绝（401）')])
 checks.push(['保存回执', openRejected.text.includes('已保存，下一次检查就用新令牌。')])
 
 // 老宿主（/info 没有 features）时不能让人白粘一个 token
-const openStale = renderHub({ 7: true, 8: { tokenSource: 'env', rate: { limit: 0, remaining: 0, status: 401 } } })
+const openStale = renderHub({ 8: true, 9: { tokenSource: 'env', rate: { limit: 0, remaining: 0, status: 401 } } })
 checks.push(['老宿主禁用保存', openStale.disabled.has('保存') && openStale.disabled.has('清除')])
 
 let failed = 0

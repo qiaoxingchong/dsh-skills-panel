@@ -7,7 +7,7 @@ DSH 的「技能库」插件：把本机装着的能力技能按来源仓库列�
 - **筛技能**：搜索框按技能名、中文名、描述、来源仓库找；旁边「技能路径」下拉列出扫过的技能目录（`~/.agents/skills`、`~/.dsh/skills`、工作区的同名目录，各带条数），选哪个就只看那个目录里的技能；再按来源仓库和状态筛。筛窄了页脚会变成 `共 2/61 个`。
 - **检查上游**：拿登记表里的目录 hash 和 GitHub 仓库 head 比对。免 token 每小时 60 次，带 token 5000 次，同一批扫描并发只跑一次。
 - **一键更新**：按上游文件树重新拉一遍，直接覆盖本地技能目录；更新完那几行当场变成「最新」。
-- **中文不改正文**：中文名与描述来自侧置的 `labels.json`，SKILL.md 一个字节都不动；没有标签的技能在检查时顺手补译。
+- **中文不改正文**：中文名与描述来自侧置的 `labels.json`，SKILL.md 一个字节都不动；没有标签的技能在检查时顺手补译，也可以点右上角 **补中文** 只翻这一项（不查 GitHub、不花额度，一次 25 条）。
 - **令牌就地填**：页面里填 GitHub 令牌即可，文件优先于环境变量、保存立即生效；额度不足或被 GitHub 拒绝会直接写在状态行。
 - **页脚的「打开标签文件」**：用记事本打开 `labels.json`，改完刷新面板就能看到。
 
@@ -122,6 +122,7 @@ node scripts/changelog-guard.mjs "HEAD~1..HEAD"   # CHANGELOG 守卫，CI 里也
 | `GET /dsh-skills-panel/state?workspace=<路径>[&scope=all]` | 面板数据（技能清单 + 中文标签 + 上次检查结论） |
 | `POST /dsh-skills-panel/check` | 联网检查上游新版（同一 workspace+scope 并发只跑一次） |
 | `POST /dsh-skills-panel/update` | 更新技能（直接覆盖本地目录，不留旧版备份） |
+| `POST /dsh-skills-panel/translate` | 只补中文标签，不查 GitHub（面板右上角「补中文」用的就是它） |
 | `POST /dsh-skills-panel/open` | 用记事本打开标签文件 `labels.json` |
 | `GET /dsh-skills-panel/info` | GitHub token 来源与剩余额度（不回显 token） |
 | `POST /dsh-skills-panel/token` | 写 / 清除 `~/.dsh/skills-panel/token`（空串 = 清除），返回新的来源与额度 |

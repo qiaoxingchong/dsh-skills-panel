@@ -29,6 +29,14 @@ window.__ModuleLoader__.load({
 
     const DICT_ZH = {
       refresh: '检查更新',
+      translate: '补中文',
+      translating: '翻译中…',
+      translateTitle: '只补还没有中文标签的技能：用默认模型翻一遍，不查 GitHub、不花额度',
+      translateDone: '补了 {done} 条中文标签。',
+      translatePartial: '补了 {done} 条，还有 {pending} 个没翻完，再点一次接着补。',
+      translateNothing: '每个技能都已经有中文标签了。',
+      translateFailed: '翻译失败：{error}；还有 {pending} 个没标签。',
+      translateStale: '宿主是旧版，没有补翻译的接口；完全退出 DSH 再启动一次。',
       checking: '检查中…',
       metaUpdates: '{updates} 个有新版',
       metaChecked: '检查于 {at}',
@@ -94,6 +102,14 @@ window.__ModuleLoader__.load({
 
     const DICT_EN = {
       refresh: 'Check for updates',
+      translate: 'Fill Chinese',
+      translating: 'Translating…',
+      translateTitle: 'Translate only the skills with no Chinese label yet; no GitHub call, no quota spent',
+      translateDone: 'Added {done} Chinese labels.',
+      translatePartial: 'Added {done}; {pending} left — press it again to continue.',
+      translateNothing: 'Every skill already has a Chinese label.',
+      translateFailed: 'Translation failed: {error}; {pending} still unlabelled.',
+      translateStale: 'The host is older and has no translate route; quit DSH completely and start it again.',
       checking: 'Checking…',
       metaUpdates: '{updates} with updates',
       metaChecked: 'checked at {at}',
@@ -401,6 +417,7 @@ window.__ModuleLoader__.load({
       const [phase, setPhase] = useState('loading')
       const [error, setError] = useState('')
       const [checking, setChecking] = useState(false)
+      const [translating, setTranslating] = useState(false)
       const [updating, setUpdating] = useState(false)
       const [confirming, setConfirming] = useState(false)
       const [note, setNote] = useState('')
@@ -552,6 +569,38 @@ window.__ModuleLoader__.load({
         }
       }, [workspace])
 
+      // 只补中文标签：POST /translate 用默认模型翻一遍缺标签的技能，不碰 GitHub 额度、
+      // 不改 SKILL.md（结果落到侧置的 labels.json）。一次最多 25 条，没翻完再点一次。
+      const translate = useCallback(async () => {
+        setTranslating(true)
+        setError('')
+        setNote('')
+        try {
+          const answer = await post('/translate', workspace, {}, 'all')
+          if (!alive.current) return
+          if (answer.state !== undefined) setData(answer.state)
+          setPhase('ready')
+          const result = answer.translation !== null && typeof answer.translation === 'object' ? answer.translation : {}
+          const done = typeof result.translated === 'number' ? result.translated : 0
+          const pending = typeof result.pending === 'number' ? result.pending : 0
+          if (result.ok === false && typeof result.error === 'string' && result.error !== '') {
+            setNote(t('translateFailed', { error: result.error, pending: String(pending) }))
+          } else if (done === 0 && pending === 0) {
+            setNote(t('translateNothing'))
+          } else if (pending > 0) {
+            setNote(t('translatePartial', { done: String(done), pending: String(pending) }))
+          } else {
+            setNote(t('translateDone', { done: String(done) }))
+          }
+        } catch (failure) {
+          if (!alive.current) return
+          const raw = String(failure?.message ?? failure)
+          setError(raw === '404' || raw === '405' || raw === 'empty' ? t('translateStale') : raw)
+        } finally {
+          if (alive.current) setTranslating(false)
+        }
+      }, [t, workspace])
+
       const update = useCallback(
         async (slugs) => {
           setUpdating(true)
@@ -668,12 +717,26 @@ window.__ModuleLoader__.load({
             {
               type: 'button',
               className: 'dsh-btn',
-              disabled: checking || updating,
+              disabled: checking || translating || updating,
               onClick: () => {
                 void check()
               },
             },
             checking ? t('checking') : t('refresh'),
+          ),
+          // 只补中文标签：不查 GitHub、不花额度，检查更新之外的另一条路。
+          h(
+            'button',
+            {
+              type: 'button',
+              className: 'dsh-btn',
+              title: t('translateTitle'),
+              disabled: translating || checking || updating,
+              onClick: () => {
+                void translate()
+              },
+            },
+            translating ? t('translating') : t('translate'),
           ),
           h(
             'button',
@@ -707,7 +770,7 @@ window.__ModuleLoader__.load({
                   {
                     type: 'button',
                     className: 'dsh-btn dsh-btn-primary',
-                    disabled: updating || checking,
+                    disabled: updating || checking || translating,
                     onClick: () => {
                       setConfirming(true)
                     },
