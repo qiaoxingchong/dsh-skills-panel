@@ -25,7 +25,13 @@ const LARGE_BLOB = 1_000_000
 const SUMMARY_MAX = 46
 const TIMEOUT_MS = 15_000
 /** What this build can do; the Client checks it to tell "old host" from "broken host". */
-const HOST_FEATURES = ['token', 'token-file-first']
+const HOST_FEATURES = ['token', 'token-file-first', 'mcp']
+/** MCP server names are a tool namespace; the pattern comes from the mcp-client schema. */
+const MCP_NAME = /^[A-Za-z0-9_-]{1,32}$/
+/** A probe starts a real connection (and possibly a process); keep the answer and the budget bounded. */
+const PROBE_TTL_MS = 60_000
+const PROBE_TIMEOUT_MS = 15_000
+const PROBE_MAX_TOOLS = 512
 /** package.json version, so a mismatched Client can say which host it is talking to. */
 const PLUGIN_VERSION = (() => {
   try {
@@ -1018,6 +1024,108 @@ async function applyUpdates(home, workspace, slugs, scope) {
   }
 }
 
+/* ── MCP 服务器：只读视图（读 mcpManager，不碰它的配置） ──────────────
+ * 这里的每一样东西都来自宿主自己的管理面：`list()` 给运行时状态，`probe()` 给
+ * 一次性连接的工具清单。传输方式、命令、env 属于别人的插件配置，拿它们得去解析
+ * profile 的 YAML patch —— 那既脆弱又越界，所以这一版不显示。
+ */
+
+/** The mcp-manager service, if this Host has one. Resolved per request: a hard `inject` would
+ * take the whole plugin (skills included) down on a Host that predates the service. */
+function mcpManagerOf(ctx) {
+  try {
+    const service = ctx.get('mcpManager')
+    if (service === null || service === undefined) return undefined
+    return typeof service === 'object' ? service : undefined
+  } catch {
+    return undefined
+  }
+}
+
+const MCP_STATES = new Set(['connecting', 'connected', 'reconnecting', 'waiting-credentials', 'failed', 'disabled'])
+
+function mcpServerOf(raw) {
+  const one = record(raw)
+  const status = record(one['status'])
+  const state = textOf(status['state'])
+  const known = MCP_STATES.has(state)
+  const connected = state === 'connected'
+  const since = connected ? textOf(status['connectedAt']) : ''
+  return {
+    name: textOf(one['name']),
+    configured: one['configured'] === true,
+    state: known ? state : 'unknown',
+    ...(connected ? { toolCount: numberAt(status, 'toolCount') } : {}),
+    ...(state === 'reconnecting' ? { attempt: numberAt(status, 'attempt') } : {}),
+    ...(state === 'failed' ? { reason: textOf(status['reason']) || 'load' } : {}),
+    ...(since === '' ? {} : { since }),
+  }
+}
+
+function mcpServersOf(manager) {
+  try {
+    return listOf(manager.list()).map(mcpServerOf).filter((one) => one.name !== '')
+  } catch (error) {
+    throw new Error(`读 MCP 状态失败：${String(error?.message ?? error)}`)
+  }
+}
+
+function mcpPayload(ctx) {
+  const manager = mcpManagerOf(ctx)
+  if (manager === undefined || typeof manager.list !== 'function') return { ok: true, mcp: false, servers: [] }
+  return { ok: true, mcp: true, servers: mcpServersOf(manager), at: new Date().toISOString() }
+}
+
+/** name -> { at, value } | { at, promise }; the promise half keeps a double click from
+ * starting two connections, the value half keeps a quick re-open from starting a third. */
+const probeCache = new Map()
+
+function toProbeAnswer(raw) {
+  const answer = record(raw)
+  const info = record(answer['serverInfo'])
+  const ok = answer['ok'] === true
+  return {
+    ok,
+    ...(ok
+      ? { tools: listOf(answer['toolNames']).filter((one) => typeof one === 'string') }
+      : { error: textOf(answer['message']) || '探针没有连上' }),
+    truncated: answer['truncated'] === true,
+    durationMs: numberAt(answer, 'durationMs'),
+    ...(textOf(info['name']) === '' && textOf(info['version']) === ''
+      ? {}
+      : { serverInfo: { name: textOf(info['name']), version: textOf(info['version']) } }),
+  }
+}
+
+async function probePayload(ctx, manager, name) {
+  const now = Date.now()
+  const hit = probeCache.get(name)
+  if (hit !== undefined && hit.value !== undefined && now - hit.at < PROBE_TTL_MS) return { ...hit.value, cached: true }
+  if (hit !== undefined && hit.promise !== undefined) return hit.promise
+  const run = (async () => {
+    const controller = new AbortController()
+    const timer = setTimeout(() => controller.abort(), PROBE_TIMEOUT_MS)
+    let answer
+    try {
+      answer = toProbeAnswer(
+        await manager.probe(name, {
+          signal: controller.signal,
+          timeoutMs: PROBE_TIMEOUT_MS,
+          maxToolNames: PROBE_MAX_TOOLS,
+        }),
+      )
+    } catch (error) {
+      answer = { ok: false, error: String(error?.message ?? error) }
+    } finally {
+      clearTimeout(timer)
+    }
+    probeCache.set(name, { at: Date.now(), value: answer })
+    return answer
+  })()
+  probeCache.set(name, { at: now, promise: run })
+  return run
+}
+
 /* ── HTTP plumbing ──────────────────────────────────────────────────── */
 
 function sendJson(res, status, value) {
@@ -1222,6 +1330,46 @@ export function apply(ctx) {
           sendJson(res, 200, { ok: true, target, path: opened })
         } catch (error) {
           sendJson(res, 500, { ok: false, error: 'open', message: String(error?.message ?? error) })
+        }
+      },
+    ],
+    // MCP 只读视图：谁的服务器、连没连上、连上的有几个工具。读不到 mcpManager 时说清楚，
+    // 而不是假装列表是空的（那会和"一台都没配置"混成同一件事）。
+    [
+      `${BASE}/mcp`,
+      (req, res) => {
+        const method = methodOf(req)
+        if (method !== 'GET' && method !== 'HEAD') return sendJson(res, 405, { ok: false, error: 'method' })
+        try {
+          sendJson(res, 200, mcpPayload(ctx))
+        } catch (error) {
+          sendJson(res, 500, { ok: false, error: 'mcp', message: String(error?.message ?? error) })
+        }
+      },
+    ],
+    // 探针：临时连一次拿工具清单。name 必须合法**且**在当前的 list() 里，不接受任意名字。
+    [
+      `${BASE}/mcp/probe`,
+      async (req, res) => {
+        const method = methodOf(req)
+        if (method !== 'GET' && method !== 'HEAD') return sendJson(res, 405, { ok: false, error: 'method' })
+        const name = textOf(queryOf(req).get('name') ?? '')
+        if (!MCP_NAME.test(name)) return sendJson(res, 400, { ok: false, error: 'name', message: '服务器名不合法' })
+        const manager = mcpManagerOf(ctx)
+        if (manager === undefined || typeof manager.probe !== 'function') {
+          return sendJson(res, 404, { ok: false, error: 'mcp', message: '这个宿主的版本没有 MCP 服务' })
+        }
+        let known = new Set()
+        try {
+          known = new Set(mcpServersOf(manager).map((one) => one.name))
+        } catch (error) {
+          return sendJson(res, 500, { ok: false, error: 'mcp', message: String(error?.message ?? error) })
+        }
+        if (!known.has(name)) return sendJson(res, 404, { ok: false, error: 'name', message: `没有这台服务器：${name}` })
+        try {
+          sendJson(res, 200, await probePayload(ctx, manager, name))
+        } catch (error) {
+          sendJson(res, 500, { ok: false, error: 'probe', message: String(error?.message ?? error) })
         }
       },
     ],

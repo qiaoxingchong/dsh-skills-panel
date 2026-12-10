@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Skills panel",
-    "description": "A left-sidebar panel that lists local skills grouped by the GitHub repo they came from, checks upstream, and updates them in one click."
+    "title": "Capabilities",
+    "description": "The left-sidebar Capabilities panel: skills by source repo with an upstream check and one-click update, plus a read-only view of MCP servers and their tools."
   }
 }

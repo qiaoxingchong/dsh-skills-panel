@@ -1,0 +1,43 @@
+{
+  "ok": true,
+  "mcp": true,
+  "at": "2026-12-10T01:02:03.000Z",
+  "servers": [
+    {
+      "name": "photocraft",
+      "configured": true,
+      "state": "connected",
+      "toolCount": 23,
+      "since": "2026-12-10T01:02:03.000Z"
+    },
+    {
+      "name": "forma",
+      "configured": true,
+      "state": "connected",
+      "toolCount": 8,
+      "since": "2026-12-10T01:02:03.000Z"
+    },
+    {
+      "name": "render",
+      "configured": true,
+      "state": "waiting-credentials"
+    },
+    {
+      "name": "filesystem",
+      "configured": true,
+      "state": "failed",
+      "reason": "load"
+    },
+    {
+      "name": "windows",
+      "configured": true,
+      "state": "disabled"
+    },
+    {
+      "name": "scratch",
+      "configured": false,
+      "state": "reconnecting",
+      "attempt": 3
+    }
+  ]
+}

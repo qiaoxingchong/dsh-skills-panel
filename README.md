@@ -9,6 +9,7 @@ DSH 的「技能库」插件：把本机装着的能力技能按来源仓库列�
 - **一键更新**：按上游文件树重新拉一遍，直接覆盖本地技能目录；更新完那几行当场变成「最新」。
 - **中文不改正文**：中文名与描述来自侧置的 `labels.json`，SKILL.md 一个字节都不动；没有标签的技能在检查时顺手补译，也可以点右上角 **补中文** 只翻这一项（不查 GitHub、不花额度，一次 25 条）。
 - **令牌就地填**：页面里填 GitHub 令牌即可，文件优先于环境变量、保存立即生效；额度不足或被 GitHub 拒绝会直接写在状态行。
+- **MCP 只读盘点**：页面第二个 tab 按「要不要你管」排出每台 MCP 服务器（失败 / 等凭据 / 重连中 / 已连接 / 已停用），点「展开工具」临时连一次拿工具清单；不写配置、不启停、不重启。
 - **页脚的「打开标签文件」**：用记事本打开 `labels.json`，改完刷新面板就能看到。
 
 ## 安装
@@ -123,6 +124,8 @@ node scripts/changelog-guard.mjs "HEAD~1..HEAD"   # CHANGELOG 守卫，CI 里也
 | `POST /dsh-skills-panel/check` | 联网检查上游新版（同一 workspace+scope 并发只跑一次） |
 | `POST /dsh-skills-panel/update` | 更新技能（直接覆盖本地目录，不留旧版备份） |
 | `POST /dsh-skills-panel/translate` | 只补中文标签，不查 GitHub（面板右上角「补中文」用的就是它） |
+| `GET /dsh-skills-panel/mcp` | MCP 服务器与其运行时状态（只读，来自宿主 `mcpManager`） |
+| `GET /dsh-skills-panel/mcp/probe?name=<名字>` | 临时连一次，返回 serverInfo 与工具名（60 秒缓存、15 秒超时） |
 | `POST /dsh-skills-panel/open` | 用记事本打开标签文件 `labels.json` |
 | `GET /dsh-skills-panel/info` | GitHub token 来源与剩余额度（不回显 token） |
 | `POST /dsh-skills-panel/token` | 写 / 清除 `~/.dsh/skills-panel/token`（空串 = 清除），返回新的来源与额度 |

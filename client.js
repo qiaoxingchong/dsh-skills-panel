@@ -56,8 +56,10 @@ window.__ModuleLoader__.load({
       emptyHint: '把技能放进 ~/.agents/skills 或 ~/.dsh/skills 再点检查。',
       failed: '读取技能列表失败：{error}',
       retry: '重试',
-      hubTitle: '技能库',
-      hubSubtitle: '按来源仓库列出本机技能，检查上游新版，可一键更新',
+      hubTitle: '能力库',
+      hubSubtitle: '本机技能与 MCP 服务器：看清单、状态与工具',
+      tabSkills: '技能',
+      tabMcp: 'MCP',
       hubSearch: '搜索技能',
       hubPath: '技能路径',
       hubPathAll: '全部路径',
@@ -75,6 +77,48 @@ window.__ModuleLoader__.load({
       hubNoMatch: '没有匹配的技能',
       hubEmptyRoot: '这个目录里没有技能',
       hubNoUpdated: '—',
+      // MCP 只读视图
+      mcpRefresh: '刷新',
+      mcpLoading: '正在读 MCP 状态…',
+      mcpNone: '这个宿主的版本没有 MCP 服务',
+      mcpNoneHint: '需要带 mcp-manager 的 DSH；技能页不受影响。',
+      mcpEmpty: '还没有配置 MCP 服务器',
+      mcpEmptyHint: '配置在 {path}',
+      mcpFailed: '读 MCP 状态失败：{error}',
+      mcpRetry: '重试',
+      mcpReadonly: '只读：不改配置、不启停、不调用工具',
+      mcpAt: '刷新于 {at}',
+      mcpFieldState: '状态',
+      mcpFieldTools: '工具数',
+      mcpFieldSince: '连接时间',
+      mcpFieldFrom: '来源',
+      mcpFromConfig: '配置登记',
+      mcpFromRuntime: '运行时注册',
+      mcpStateConnected: '已连接',
+      mcpStateConnecting: '连接中',
+      mcpStateReconnecting: '重连中',
+      mcpStateWaiting: '等凭据',
+      mcpStateFailed: '失败',
+      mcpStateDisabled: '已停用',
+      mcpStateUnknown: '未知',
+      mcpSubConnected: '{n} 个工具',
+      mcpSubConnecting: '正在握手',
+      mcpSubReconnecting: '第 {n} 次',
+      mcpSubWaiting: '引用的凭据在 ~/.dsh/.credentials.yaml 里没有',
+      mcpSubFailedLoad: '加载失败：起不来或握手超时',
+      mcpSubFailedCleanup: '收尾失败，可能留下僵尸进程',
+      mcpSubDisabled: '配置里被 disabled',
+      probeTools: '展开工具',
+      probeHint: '会临时启动这台服务器连一次，用完关掉',
+      probeBusy: '连接中…',
+      probeCount: '{n} 个工具 · {ms} ms',
+      probeCached: '60 秒内缓存',
+      probeError: '探针失败：{error}',
+      probeFilter: '过滤工具名',
+      probeEmpty: '这台没有暴露工具',
+      probeTruncated: '已到 {n} 个上限，还有更多没列出来',
+      probeInfo: '{name} v{version}',
+      mcpNoValue: '—',
       tokenOpen: 'GitHub 令牌',
       tokenTitle: 'GitHub 令牌',
       tokenHint: '写到 ~/.dsh/skills-panel/token（只取第一行），保存后立即生效、不用重启。文件优先于环境变量；留空保存等于清除。',
@@ -129,8 +173,10 @@ window.__ModuleLoader__.load({
       emptyHint: 'Put skills under ~/.agents/skills or ~/.dsh/skills, then check again.',
       failed: 'Cannot read the skill list: {error}',
       retry: 'Retry',
-      hubTitle: 'Skills',
-      hubSubtitle: 'Every local skill by source repo, with an upstream check and one-click update',
+      hubTitle: 'Capabilities',
+      hubSubtitle: 'Local skills and MCP servers: inventory, state and tools',
+      tabSkills: 'Skills',
+      tabMcp: 'MCP',
       hubSearch: 'Search skills',
       hubPath: 'Skill path',
       hubPathAll: 'All paths',
@@ -148,6 +194,48 @@ window.__ModuleLoader__.load({
       hubNoMatch: 'No matching skill',
       hubEmptyRoot: 'No skill in this folder',
       hubNoUpdated: '—',
+      // MCP read-only view
+      mcpRefresh: 'Refresh',
+      mcpLoading: 'Reading MCP state…',
+      mcpNone: 'This Host has no MCP service',
+      mcpNoneHint: 'Needs a DSH with mcp-manager; the skills tab is unaffected.',
+      mcpEmpty: 'No MCP server configured yet',
+      mcpEmptyHint: 'Configured in {path}',
+      mcpFailed: 'Cannot read MCP state: {error}',
+      mcpRetry: 'Retry',
+      mcpReadonly: 'Read-only: no config edits, no enable/disable, no tool calls',
+      mcpAt: 'refreshed {at}',
+      mcpFieldState: 'State',
+      mcpFieldTools: 'Tools',
+      mcpFieldSince: 'Connected',
+      mcpFieldFrom: 'From',
+      mcpFromConfig: 'config',
+      mcpFromRuntime: 'registered at runtime',
+      mcpStateConnected: 'connected',
+      mcpStateConnecting: 'connecting',
+      mcpStateReconnecting: 'reconnecting',
+      mcpStateWaiting: 'waiting for credentials',
+      mcpStateFailed: 'failed',
+      mcpStateDisabled: 'disabled',
+      mcpStateUnknown: 'unknown',
+      mcpSubConnected: '{n} tools',
+      mcpSubConnecting: 'handshaking',
+      mcpSubReconnecting: 'attempt {n}',
+      mcpSubWaiting: 'a referenced credential is missing from ~/.dsh/.credentials.yaml',
+      mcpSubFailedLoad: 'load failed: would not start, or the handshake timed out',
+      mcpSubFailedCleanup: 'cleanup failed; a stray process may be left behind',
+      mcpSubDisabled: 'disabled in its config row',
+      probeTools: 'List tools',
+      probeHint: 'Starts this server once, lists its tools, then closes it',
+      probeBusy: 'Connecting…',
+      probeCount: '{n} tools · {ms} ms',
+      probeCached: 'cached for 60s',
+      probeError: 'Probe failed: {error}',
+      probeFilter: 'Filter tool names',
+      probeEmpty: 'This server exposes no tools',
+      probeTruncated: 'Stopped at the {n} cap; more were not listed',
+      probeInfo: '{name} v{version}',
+      mcpNoValue: '—',
       tokenOpen: 'GitHub token',
       tokenTitle: 'GitHub token',
       tokenHint: 'Saved to ~/.dsh/skills-panel/token (first line only); effective immediately, no restart. The file wins over the environment; saving an empty field clears it.',
@@ -273,6 +361,42 @@ window.__ModuleLoader__.load({
 .dsh-foot{flex:none;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--dsw-alias-label-tertiary)}
 .dsh-link{color:var(--dsw-alias-link,var(--dsw-alias-label-secondary));text-decoration:none}
 .dsh-link:hover{text-decoration:underline}
+/* Tab：页内两个面（技能 / MCP），左侧栏仍是一行。 */
+.dsh-tabs{display:inline-flex;gap:4px;padding:3px;background:var(--dsw-alias-bg-layer-2);border:1px solid var(--dsw-alias-border-l1);border-radius:10px;align-self:flex-start}
+.dsh-tab{height:26px;padding:0 14px;border:0;border-radius:7px;background:transparent;color:var(--dsw-alias-label-secondary);font:inherit;font-size:13px;cursor:pointer}
+.dsh-tab:hover{color:var(--dsw-alias-label-primary)}
+.dsh-tab.is-on{background:var(--dsw-alias-bg-layer-3,var(--dsw-alias-bg-layer-2));color:var(--dsw-alias-label-primary);box-shadow:0 1px 2px rgba(0,0,0,.35)}
+/* MCP：左列表 + 右详情（主从）。 */
+.dsh-mcp{flex:1 1 auto;min-height:0;display:flex;align-items:flex-start;gap:10px}
+.dsh-mcp-list{width:220px;flex:none;max-height:100%;overflow:auto;border:1px solid var(--dsw-alias-border-l1);border-radius:12px;background:var(--dsw-alias-bg-layer-2)}
+.dsh-mcp-item{display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid var(--dsw-alias-border-l1);cursor:pointer;font-size:13px}
+.dsh-mcp-item:last-child{border-bottom:0}
+.dsh-mcp-item:hover{background:var(--dsw-alias-interactive-bg-hover,var(--dsw-alias-bg-layer-3))}
+.dsh-mcp-item.is-on{background:var(--dsw-alias-bg-layer-3,var(--dsw-alias-bg-layer-2));box-shadow:inset 2px 0 0 var(--dsw-alias-state-success-primary)}
+.dsh-mcp-item.is-off{opacity:.62}
+.dsh-mcp-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dsh-mcp-count{margin-left:auto;font-size:11.5px;color:var(--dsw-alias-label-tertiary)}
+.dsh-dot{width:8px;height:8px;border-radius:50%;flex:none;background:var(--dsw-alias-label-tertiary)}
+.dsh-dot-ok{background:var(--dsw-alias-state-success-primary)}
+.dsh-dot-warn{background:var(--dsw-alias-state-warn-primary)}
+.dsh-dot-bad{background:var(--dsw-alias-state-error-primary)}
+.dsh-dot-idle{background:var(--dsw-alias-link,var(--dsw-alias-brand-primary))}
+.dsh-mcp-detail{flex:1 1 auto;min-width:0;max-height:100%;overflow:auto;padding:14px;border:1px solid var(--dsw-alias-border-l1);border-radius:12px;background:var(--dsw-alias-bg-layer-2);display:flex;flex-direction:column;gap:12px}
+.dsh-mcp-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.dsh-mcp-head .dsh-slug{font-size:15px}
+.dsh-badge{font-size:11.5px;padding:1px 8px;border-radius:999px;border:1px solid var(--dsw-alias-border-l1);color:var(--dsw-alias-label-secondary);white-space:nowrap}
+.dsh-badge-ok{color:var(--dsw-alias-state-success-primary);border-color:var(--dsw-alias-state-success-primary)}
+.dsh-badge-warn{color:var(--dsw-alias-state-warn-primary);border-color:var(--dsw-alias-state-warn-primary)}
+.dsh-badge-bad{color:var(--dsw-alias-state-error-primary);border-color:var(--dsw-alias-state-error-primary)}
+.dsh-kv{display:grid;grid-template-columns:96px minmax(0,1fr);gap:6px 12px;margin:0;font-size:12.5px}
+.dsh-kv dt{color:var(--dsw-alias-label-tertiary)}
+.dsh-kv dd{margin:0;color:var(--dsw-alias-label-secondary);word-break:break-word}
+.dsh-probe{display:flex;flex-direction:column;gap:8px;padding-top:12px;border-top:1px dashed var(--dsw-alias-border-l1)}
+.dsh-probe-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.dsh-probe-filter{flex:0 1 240px;min-width:150px}
+.dsh-chips{display:flex;flex-wrap:wrap;gap:6px;max-height:180px;overflow:auto}
+.dsh-chip{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;color:var(--dsw-alias-label-secondary);background:var(--dsw-alias-bg-layer-3,rgba(255,255,255,.05));border-radius:6px;padding:2px 8px}
+.dsh-faint{font-size:12px;color:var(--dsw-alias-label-tertiary)}
 `
 
     /* ── host calls ─────────────────────────────────────────────────── */
@@ -432,6 +556,23 @@ window.__ModuleLoader__.load({
       const [repo, setRepo] = useState('')
       const [state, setState] = useState('')
       const [room, setRoom] = useState(0)
+      // MCP 那一面：一个对象装五个字段，省得往 useState 列表中间插位置（hub-smoke 按位置种值）。
+      // tab: 'skills' | 'mcp'; phase: 'idle' | 'loading' | 'ready' | 'error';
+      // open: 左列表选中的服务器; probes: name -> 探针结果; busy: 正在探的 name; filter: 工具过滤词。
+      const [view, setView] = useState({
+        tab: 'skills',
+        mcp: null,
+        phase: 'idle',
+        error: '',
+        at: '',
+        open: '',
+        probes: {},
+        busy: '',
+        filter: '',
+      })
+      const patchView = useCallback((patch) => {
+        setView((old) => ({ ...old, ...patch }))
+      }, [])
       const alive = useRef(true)
       const rootRef = useRef(null)
 
@@ -601,6 +742,51 @@ window.__ModuleLoader__.load({
         }
       }, [t, workspace])
 
+      // MCP 那一面：list() 是纯内存读，进 tab 拉一次就够，不轮询（状态是用户操作引起的）。
+      const loadMcp = useCallback(async () => {
+        patchView({ phase: 'loading', error: '' })
+        try {
+          const answer = await readJson(await fetch(`${BASE}/mcp`, { cache: 'no-store', credentials: 'same-origin' }))
+          if (!alive.current) return
+          patchView({ mcp: answer, phase: 'ready', at: clockOf(new Date().toISOString()), open: '' })
+        } catch (failure) {
+          if (!alive.current) return
+          const raw = String(failure?.message ?? failure)
+          // 旧宿主没有这条路由：和"有 mcpManager 但一台没配"必须分开说。
+          if (raw === '404' || raw === '405') patchView({ mcp: { ok: true, mcp: false, servers: [] }, phase: 'ready', at: '' })
+          else patchView({ phase: 'error', error: raw })
+        }
+      }, [patchView])
+
+      // 探针会临时起一次连接（可能拉起进程），所以只挂在按钮上，结果按 name 缓存到本次会话。
+      const probeServer = useCallback(
+        async (name) => {
+          patchView({ busy: name })
+          try {
+            const answer = await readJson(
+              await fetch(`${BASE}/mcp/probe?name=${encodeURIComponent(name)}`, { cache: 'no-store', credentials: 'same-origin' }),
+            )
+            if (!alive.current) return
+            setView((old) => ({ ...old, busy: '', probes: { ...old.probes, [name]: answer } }))
+          } catch (failure) {
+            if (!alive.current) return
+            const raw = String(failure?.message ?? failure)
+            setView((old) => ({
+              ...old,
+              busy: '',
+              probes: { ...old.probes, [name]: { ok: false, error: raw } },
+            }))
+          }
+        },
+        [patchView],
+      )
+
+      useEffect(() => {
+        if (view.tab !== 'mcp') return
+        if (view.mcp !== null || view.phase === 'loading') return
+        void loadMcp()
+      }, [loadMcp, view.mcp, view.phase, view.tab])
+
       const update = useCallback(
         async (slugs) => {
           setUpdating(true)
@@ -700,19 +886,11 @@ window.__ModuleLoader__.load({
 
       const column = (key, text) => h('th', { className: 'dsh-th', key }, text)
 
-      const header = h(
+      // 右上角的动作按 tab 分开：技能那边是检查/补中文/令牌，MCP 那边只有「刷新」。
+      const skillActions = h(
         'div',
-        { className: 'dsh-head' },
+        { className: 'dsh-actions' },
         h(
-          'div',
-          { className: 'dsh-titles' },
-          h('h1', { className: 'dsh-title' }, t('hubTitle')),
-          h('p', { className: 'dsh-sub' }, t('hubSubtitle')),
-        ),
-        h(
-          'div',
-          { className: 'dsh-actions' },
-          h(
             'button',
             {
               type: 'button',
@@ -791,9 +969,54 @@ window.__ModuleLoader__.load({
                 t('cancel'),
               )
             : null,
-        ),
       )
 
+      const mcpActions = h(
+        'div',
+        { className: 'dsh-actions' },
+        h(
+          'button',
+          {
+            type: 'button',
+            className: 'dsh-btn',
+            disabled: view.phase === 'loading',
+            onClick: () => {
+              void loadMcp()
+            },
+          },
+          t('mcpRefresh'),
+        ),
+        view.at === '' ? null : h('span', { className: 'dsh-faint' }, t('mcpAt', { at: view.at })),
+      )
+
+      const header = h(
+        'div',
+        { className: 'dsh-head' },
+        h(
+          'div',
+          { className: 'dsh-titles' },
+          h('h1', { className: 'dsh-title' }, t('hubTitle')),
+          h('p', { className: 'dsh-sub' }, t('hubSubtitle')),
+        ),
+        view.tab === 'mcp' ? mcpActions : skillActions,
+      )
+
+      const tabButton = (key, label) =>
+        h(
+          'button',
+          {
+            type: 'button',
+            className: `dsh-tab${view.tab === key ? ' is-on' : ''}`,
+            'aria-pressed': view.tab === key,
+            onClick: () => {
+              if (key === view.tab) return
+              patchView({ tab: key, open: '', filter: '' })
+            },
+          },
+          label,
+        )
+
+      const tabs = h('div', { className: 'dsh-tabs' }, tabButton('skills', t('tabSkills')), tabButton('mcp', t('tabMcp')))
       const filters = h(
         'div',
         { className: 'dsh-filters' },
@@ -1078,20 +1301,185 @@ window.__ModuleLoader__.load({
         )
       }
 
+      // ── MCP：左列表 + 右详情（主从），只读 ──────────────────────────────
+      const MCP_ORDER = ['failed', 'waiting-credentials', 'reconnecting', 'connecting', 'connected', 'disabled']
+      const stateKeyOf = (state) => {
+        if (state === 'connected') return 'mcpStateConnected'
+        if (state === 'connecting') return 'mcpStateConnecting'
+        if (state === 'reconnecting') return 'mcpStateReconnecting'
+        if (state === 'waiting-credentials') return 'mcpStateWaiting'
+        if (state === 'failed') return 'mcpStateFailed'
+        if (state === 'disabled') return 'mcpStateDisabled'
+        return 'mcpStateUnknown'
+      }
+      const badgeOf = (state) => {
+        if (state === 'connected') return 'ok'
+        if (state === 'connecting') return 'idle'
+        if (state === 'reconnecting' || state === 'waiting-credentials') return 'warn'
+        if (state === 'failed') return 'bad'
+        return ''
+      }
+      const subOf = (server) => {
+        if (server.state === 'connected') return t('mcpSubConnected', { n: String(server.toolCount ?? 0) })
+        if (server.state === 'connecting') return t('mcpSubConnecting')
+        if (server.state === 'reconnecting') return t('mcpSubReconnecting', { n: String(server.attempt ?? 0) })
+        if (server.state === 'waiting-credentials') return t('mcpSubWaiting')
+        if (server.state === 'failed') return server.reason === 'cleanup' ? t('mcpSubFailedCleanup') : t('mcpSubFailedLoad')
+        if (server.state === 'disabled') return t('mcpSubDisabled')
+        return ''
+      }
+
+      const mcpServers = useMemo(() => {
+        const list = view.mcp !== null && Array.isArray(view.mcp.servers) ? view.mcp.servers : []
+        const rank = (server) => {
+          const index = MCP_ORDER.indexOf(server.state)
+          return index < 0 ? MCP_ORDER.length : index
+        }
+        return [...list].sort((left, right) => rank(left) - rank(right) || String(left.name).localeCompare(String(right.name)))
+      }, [view.mcp])
+
+      const mcpBodyOf = () => {
+        if (view.phase === 'error') {
+          return h(
+            'div',
+            { className: 'dsh-empty' },
+            h('span', null, t('mcpFailed', { error: view.error })),
+            h('button', { type: 'button', className: 'dsh-btn', onClick: () => void loadMcp() }, t('mcpRetry')),
+          )
+        }
+        if (view.mcp === null) return h('div', { className: 'dsh-empty' }, t('mcpLoading'))
+        if (view.mcp.mcp !== true) {
+          return h('div', { className: 'dsh-empty' }, h('span', null, t('mcpNone')), h('span', null, t('mcpNoneHint')))
+        }
+        if (mcpServers.length === 0) {
+          return h(
+            'div',
+            { className: 'dsh-empty' },
+            h('span', null, t('mcpEmpty')),
+            h('span', { className: 'dsh-faint' }, t('mcpEmptyHint', { path: '~/.dsh/profiles/<profile>/cordis.patch.yml' })),
+          )
+        }
+        const current = mcpServers.find((one) => one.name === view.open) ?? mcpServers[0]
+        const probe = view.probes[current.name]
+        const probing = view.busy === current.name
+        const needle = view.filter.trim().toLowerCase()
+        const tools = probe !== undefined && probe.ok === true && Array.isArray(probe.tools) ? probe.tools : []
+        const shownTools = needle === '' ? tools : tools.filter((one) => one.toLowerCase().includes(needle))
+
+        const list = h(
+          'div',
+          { className: 'dsh-mcp-list' },
+          ...mcpServers.map((server) =>
+            h(
+              'div',
+              {
+                className: `dsh-mcp-item${server.name === current.name ? ' is-on' : ''}${server.state === 'disabled' ? ' is-off' : ''}`,
+                key: server.name,
+                role: 'button',
+                tabIndex: 0,
+                // 列表里只有一个颜色点：悬停用 title 补状态词与人话原因（读屏也拿得到）。
+                title: subOf(server) === '' ? `${server.name} · ${t(stateKeyOf(server.state))}` : `${server.name} · ${t(stateKeyOf(server.state))} · ${subOf(server)}`,
+                onClick: () => patchView({ open: server.name, filter: '' }),
+              },
+              h('span', { className: `dsh-dot${badgeOf(server.state) === '' ? '' : ` dsh-dot-${badgeOf(server.state)}`}` }),
+              h('span', { className: 'dsh-mcp-name', title: server.name }, server.name),
+              h('span', { className: 'dsh-mcp-count' }, server.state === 'connected' ? String(server.toolCount ?? 0) : t('mcpNoValue')),
+            ),
+          ),
+        )
+
+        const detail = h(
+          'div',
+          { className: 'dsh-mcp-detail' },
+          h(
+            'div',
+            { className: 'dsh-mcp-head' },
+            h('span', { className: 'dsh-slug' }, current.name),
+            h('span', { className: `dsh-badge dsh-badge-${badgeOf(current.state)}` }, t(stateKeyOf(current.state))),
+            current.configured === true ? h('span', { className: 'dsh-faint' }, t('mcpFromConfig')) : h('span', { className: 'dsh-faint' }, t('mcpFromRuntime')),
+          ),
+          h(
+            'dl',
+            { className: 'dsh-kv' },
+            h('dt', null, t('mcpFieldState')),
+            h('dd', null, subOf(current) || t('mcpNoValue')),
+            h('dt', null, t('mcpFieldTools')),
+            h('dd', null, current.state === 'connected' ? String(current.toolCount ?? 0) : t('mcpNoValue')),
+            h('dt', null, t('mcpFieldSince')),
+            h('dd', null, current.since === undefined || current.since === '' ? t('mcpNoValue') : current.since),
+          ),
+          h(
+            'div',
+            { className: 'dsh-probe' },
+            h(
+              'div',
+              { className: 'dsh-probe-head' },
+              h(
+                'button',
+                {
+                  type: 'button',
+                  className: 'dsh-btn',
+                  title: t('probeHint'),
+                  disabled: probing,
+                  onClick: () => void probeServer(current.name),
+                },
+                probing ? t('probeBusy') : t('probeTools'),
+              ),
+              probe === undefined ? null : probe.ok === true
+                ? h('span', { className: 'dsh-faint' }, t('probeCount', { n: String(tools.length), ms: String(probe.durationMs ?? 0) }))
+                : null,
+              probe !== undefined && probe.cached === true ? h('span', { className: 'dsh-faint' }, t('probeCached')) : null,
+            ),
+            probe === undefined
+              ? null
+              : probe.ok !== true
+                ? h('div', { className: 'dsh-note dsh-note-error' }, t('probeError', { error: probe.error ?? '' }))
+                : h(
+                    'div',
+                    { className: 'dsh-probe' },
+                    probe.serverInfo === undefined
+                      ? null
+                      : h('span', { className: 'dsh-faint' }, t('probeInfo', { name: probe.serverInfo.name, version: probe.serverInfo.version })),
+                    h('input', {
+                      className: 'dsh-input dsh-probe-filter',
+                      type: 'search',
+                      value: view.filter,
+                      placeholder: t('probeFilter'),
+                      'aria-label': t('probeFilter'),
+                      onChange: (event) => patchView({ filter: event.target.value }),
+                    }),
+                    tools.length === 0
+                      ? h('span', { className: 'dsh-faint' }, t('probeEmpty'))
+                      : h(
+                          'div',
+                          { className: 'dsh-chips' },
+                          ...shownTools.map((one) => h('span', { className: 'dsh-chip', key: one }, one)),
+                        ),
+                    probe.truncated === true ? h('span', { className: 'dsh-faint' }, t('probeTruncated', { n: '512' })) : null,
+                  ),
+          ),
+        )
+
+        return h('div', { className: 'dsh-mcp' }, list, detail)
+      }
+
       return h(
         'div',
         { className: 'dsh-root', ref: rootRef, style: room === 0 ? undefined : { height: `${room}px` } },
         h('style', null, CSS),
         header,
-        filters,
-        tokenPanel,
+        tabs,
+        view.tab === 'skills' ? filters : null,
+        view.tab === 'skills' ? tokenPanel : null,
         error === '' ? null : h('div', { className: 'dsh-note dsh-note-error' }, error),
         note === '' ? null : h('div', { className: 'dsh-note' }, note),
-        h('div', { className: 'dsh-card' }, bodyOf()),
+        h('div', { className: 'dsh-card' }, view.tab === 'skills' ? bodyOf() : mcpBodyOf()),
         h(
           'div',
           { className: 'dsh-foot' },
-          h('button', { type: 'button', className: 'dsh-link dsh-btn', onClick: () => void openPath('labels') }, t('hubOpenLabels')),
+          view.tab === 'skills'
+            ? h('button', { type: 'button', className: 'dsh-link dsh-btn', onClick: () => void openPath('labels') }, t('hubOpenLabels'))
+            : h('span', { className: 'dsh-faint' }, t('mcpReadonly')),
         ),
       )
     }

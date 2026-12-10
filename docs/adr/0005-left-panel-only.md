@@ -15,3 +15,5 @@
 - 自检上报字段从 `tab` 改成 `entry`（宿主 `/hello` 与 `/client` 一并改名，`GET /client` 现在说明「那一行和页面注册成功」）。
 - `scripts/client-smoke.mjs` 删除；`scripts/hub-smoke.mjs` 恢复成宽表自检，改成用假 `slots` 服务跑注册、从 `main` 取组件渲染。
 - 设置页入口保持移除；ADR 0004（只留右栏页签）作废，ADR 0001（三入口）继续作废。
+
+后记（2026-12）：这条「只留一个入口」仍然成立。该入口之后扩成两个 tab（技能 / MCP），见 [ADR 0007](0007-local-capabilities.md)。

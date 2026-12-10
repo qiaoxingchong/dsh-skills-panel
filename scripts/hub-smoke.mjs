@@ -157,6 +157,93 @@ checks.push(['空目录说得清楚', byEmpty.text.includes('这个目录里没�
 const bySearch = renderHub({ 14: 'zzz' })
 checks.push(['筛空不等于目录空', bySearch.text.includes('没有匹配的技能') && !bySearch.text.includes('这个目录里没有技能')])
 
+// ── MCP 那一面（第二个 tab）───────────────────────────────────────────────
+// 夹具必须和宿主的 /mcp 同形：每台都有名字，state 落在 mcp-client 的枚举里。
+const mcpState = JSON.parse(readFileSync(new URL('./mcp.sample.json', import.meta.url), 'utf8'))
+const MCP_ENUM = new Set(['connecting', 'connected', 'reconnecting', 'waiting-credentials', 'failed', 'disabled', 'unknown'])
+checks.push([
+  'MCP 夹具形状',
+  mcpState.mcp === true &&
+    Array.isArray(mcpState.servers) &&
+    mcpState.servers.every(
+      (server) => typeof server.name === 'string' && server.name !== '' && MCP_ENUM.has(server.state),
+    ),
+])
+
+// HubPage 的 view 是第 19 个 useState（tab/mcp/phase/error/at/open/probes/busy/filter）
+const mcpView = (patch) => ({
+  tab: 'mcp',
+  mcp: mcpState,
+  phase: 'ready',
+  error: '',
+  at: '19:04',
+  open: '',
+  probes: {},
+  busy: '',
+  filter: '',
+  ...patch,
+})
+
+const mcpPage = renderHub({ 19: mcpView() })
+checks.push(['MCP tab 有两个 tab 可切', mcpPage.text.includes('技能') && mcpPage.text.includes('MCP')])
+checks.push([
+  'MCP 列出每一台',
+  ['photocraft', 'forma', 'render', 'filesystem', 'windows', 'scratch'].every((name) => mcpPage.text.includes(name)),
+])
+checks.push([
+  'MCP 状态说人话',
+  mcpPage.text.includes('等凭据') &&
+    mcpPage.text.includes('加载失败：起不来或握手超时') &&
+    mcpPage.text.includes('已停用') &&
+    mcpPage.text.includes('第 3 次'),
+])
+checks.push(['MCP 把要管的排前面', mcpPage.text.indexOf('filesystem') < mcpPage.text.indexOf('photocraft')])
+checks.push(['MCP 页脚声明只读', mcpPage.text.includes('只读：不改配置、不启停、不调用工具')])
+checks.push(['MCP tab 不出现技能那边的动作', !mcpPage.text.includes('检查更新') && !mcpPage.text.includes('补中文')])
+
+// 探针结果：工具清单 + 计数 + 缓存标注
+const probed = renderHub({
+  19: mcpView({
+    open: 'photocraft',
+    probes: {
+      photocraft: {
+        ok: true,
+        tools: ['doc_new', 'doc_save', 'command_run'],
+        truncated: false,
+        durationMs: 120,
+        serverInfo: { name: 'PhotoCraft', version: '0.9.14' },
+        cached: true,
+      },
+    },
+  }),
+})
+checks.push([
+  '探针结果整块渲染',
+  probed.text.includes('doc_save') &&
+    probed.text.includes('PhotoCraft v0.9.14') &&
+    probed.text.includes('3 个工具 · 120 ms') &&
+    probed.text.includes('60 秒内缓存'),
+])
+
+// 两种"空"不能混：宿主没有 MCP 服务 vs 有服务但一台没配
+const noMcp = renderHub({ 19: mcpView({ mcp: { ok: true, mcp: false, servers: [] } }) })
+checks.push([
+  '没有 MCP 服务时说清楚',
+  noMcp.text.includes('这个宿主的版本没有 MCP 服务') && noMcp.text.includes('技能页不受影响'),
+])
+const zeroMcp = renderHub({ 19: mcpView({ mcp: { ok: true, mcp: true, servers: [] } }) })
+checks.push([
+  '0 台配置给配置文件路径',
+  zeroMcp.text.includes('还没有配置 MCP 服务器') && zeroMcp.text.includes('cordis.patch.yml'),
+])
+
+// 技能 tab 不受影响：MCP 那段代码不该把技能页的按钮挤掉
+const skillsStill = renderHub({ 19: mcpView({ tab: 'skills' }) })
+checks.push([
+  'MCP 状态不影响技能 tab',
+  skillsStill.text.includes('检查更新') && skillsStill.text.includes('补中文') && skillsStill.columns === 5,
+])
+
 const openFile = renderHub({
   8: true,
   9: {
