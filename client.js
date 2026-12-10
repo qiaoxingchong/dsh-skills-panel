@@ -227,7 +227,8 @@ window.__ModuleLoader__.load({
 .dsh-tr:last-child .dsh-td{border-bottom:0}
 .dsh-tr:hover .dsh-td{background:var(--dsw-alias-interactive-bg-hover,var(--dsw-alias-bg-layer-3))}
 .dsh-skill{display:flex;flex-direction:column;gap:2px;min-width:0}
-.dsh-slug{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;color:var(--dsw-alias-label-primary)}
+/* 技能名用成功绿加粗：一行里最先被看见的应该是它，不是下面那行灰描述。 */
+.dsh-slug{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;font-weight:500;color:var(--dsw-alias-state-success-primary)}
 .dsh-desc{font-size:12px;line-height:16px;color:var(--dsw-alias-label-tertiary);overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .dsh-zh{font-size:13px;color:var(--dsw-alias-label-primary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:210px}
 .dsh-repo{display:inline-flex;align-items:center;gap:6px;color:var(--dsw-alias-label-secondary);text-decoration:none;font-size:12px}
