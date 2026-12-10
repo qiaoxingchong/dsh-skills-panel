@@ -20,5 +20,6 @@
 - 页面与左侧栏的显示名定为**能力库**（`locale/*.json` 同步），包名 `dsh-skills-panel` 与行 id 不变——改包名要连带改客户端模块 id，上一次就是因为这个整行不出现（commit `3e930f4`）。
 - ADR 0005 的「只有一个入口」继续成立，只是那个入口现在有两个 tab；`GLOSSARY.md` 的「技能库」收窄成 tab 名，新增「本地能力」「MCP 服务器」「服务器状态」「探针」。
 - UI 选型：三版原型（平表 / 卡片流 / 主从）里选**主从**——左边一列服务器，右边选中那台的详情。三台以上、工具几十个时，平表的展开区会把整行撑开，主从能反复切着看。原型存 `prototype/mcp-panel` 分支，不留在 main。
+- **MCP 有两套挂载方式**：`mcp-manager` 管它自己 `config.servers` 里的服务器；面板第一次只读 `mcpManager.list()`，而本机三台全是裸 `dsh-mcp-client` 行，于是显示成「一台都没配」。修法是**以工具表为准**（`ctx.tools.view()` 里 `mcp__<服务器>__<工具>`），`mcpManager` 只补状态细节。教训写进 `CODING_STANDARDS.md`：一个数据源的空结果不等于事实为空。
 - **只读视图给不了传输方式**：`mcpManager.list()` 与 `probe()` 都不带 `command` / `url` / `env`；要显示它们就得解析 profile 的 `cordis.patch.yml`（注释、`!!js` 标签、四层 patch 合并），脆且越界。所以详情只放运行时能给的东西，顺带整个 payload 里没有凭据面。
 - 交付物：`.scratch/mcp-readonly/spec.md`（接口、界面、降级、验收）。

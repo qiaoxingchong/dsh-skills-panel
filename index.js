@@ -1070,10 +1070,86 @@ function mcpServersOf(manager) {
   }
 }
 
+/** 工具表里 MCP 工具的名字：`mcp__<服务器>__<工具>`。 */
+const MCP_TOOL = /^mcp__([A-Za-z0-9_-]{1,32})__(.+)$/
+/** 一台服务器的工具清单最多回这么多名字；再多只报数量。 */
+const MCP_TOOL_MAX = 200
+
+/**
+ * 工具表才是真相：MCP 客户端把工具注册成 `mcp__<服务器>__<工具>`，不管这条服务器是
+ * `mcp-manager` 管的，还是某条裸 `dsh-mcp-client` 行挂的 —— 后者不会出现在
+ * `mcpManager.list()` 里（它只管自己挂的那些）。这台机器上三台全是后者。
+ */
+function mcpToolsOf(ctx) {
+  const found = new Map()
+  let service
+  try {
+    service = ctx.get('tools')
+  } catch {
+    return found
+  }
+  if (service === undefined || service === null || typeof service.view !== 'function') return found
+  let view
+  try {
+    view = record(service.view(undefined))
+  } catch {
+    return found
+  }
+  const visible = view['visible']
+  const names = visible instanceof Map ? [...visible.keys()] : Object.keys(record(visible))
+  for (const name of names) {
+    if (typeof name !== 'string') continue
+    const hit = MCP_TOOL.exec(name)
+    if (hit === null) continue
+    const server = hit[1] ?? ''
+    if (server === '') continue
+    const bag = found.get(server) ?? []
+    bag.push(hit[2] ?? '')
+    found.set(server, bag)
+  }
+  for (const [server, bag] of found) found.set(server, bag.sort((left, right) => left.localeCompare(right)))
+  return found
+}
+
 function mcpPayload(ctx) {
   const manager = mcpManagerOf(ctx)
-  if (manager === undefined || typeof manager.list !== 'function') return { ok: true, mcp: false, servers: [] }
-  return { ok: true, mcp: true, servers: mcpServersOf(manager), at: new Date().toISOString() }
+  const managerOk = manager !== undefined && typeof manager.list === 'function'
+  let managed = []
+  if (managerOk) {
+    try {
+      managed = mcpServersOf(manager)
+    } catch (error) {
+      return { ok: false, mcp: true, servers: [], message: String(error?.message ?? error) }
+    }
+  }
+  const byTools = mcpToolsOf(ctx)
+  const byManager = new Map(managed.map((one) => [one.name, one]))
+  const names = new Set([...byManager.keys(), ...byTools.keys()])
+  const servers = [...names].sort().map((name) => {
+    const known = byManager.get(name)
+    const tools = byTools.get(name) ?? []
+    // 管理器认识就信它的状态；否则"工具表里有它"本身就是已连接。
+    const state = known !== undefined ? known.state : tools.length > 0 ? 'connected' : 'unknown'
+    return {
+      name,
+      source: known === undefined ? 'tools' : tools.length > 0 ? 'both' : 'manager',
+      ...(known === undefined ? {} : { configured: known.configured }),
+      state,
+      ...(state === 'connected' ? { toolCount: known?.toolCount ?? tools.length } : {}),
+      ...(known?.since === undefined ? {} : { since: known.since }),
+      ...(known?.attempt === undefined ? {} : { attempt: known.attempt }),
+      ...(known?.reason === undefined ? {} : { reason: known.reason }),
+      tools: tools.slice(0, MCP_TOOL_MAX),
+      truncated: tools.length > MCP_TOOL_MAX,
+      ...(tools.length > MCP_TOOL_MAX ? { toolNames: tools.length } : {}),
+    }
+  })
+  return {
+    ok: true,
+    mcp: managerOk || byTools.size > 0,
+    servers,
+    ...(managerOk || byTools.size > 0 ? { at: new Date().toISOString() } : {}),
+  }
 }
 
 /** name -> { at, value } | { at, promise }; the promise half keeps a double click from

@@ -190,6 +190,7 @@ checks.push([
   'MCP 列出每一台',
   ['photocraft', 'forma', 'render', 'filesystem', 'windows', 'scratch'].every((name) => mcpPage.text.includes(name)),
 ])
+checks.push(['夹具带工具表来源', mcpState.servers.some((one) => one.source === 'tools' && (one.tools ?? []).length > 0)])
 checks.push([
   'MCP 状态说人话',
   mcpPage.text.includes('等凭据') &&
@@ -219,10 +220,17 @@ const probed = renderHub({
 })
 checks.push([
   '探针结果整块渲染',
-  probed.text.includes('doc_save') &&
-    probed.text.includes('PhotoCraft v0.9.14') &&
-    probed.text.includes('3 个工具 · 120 ms') &&
-    probed.text.includes('60 秒内缓存'),
+  probed.text.includes('PhotoCraft v0.9.14') && probed.text.includes('60 秒内缓存') && probed.text.includes('doc_save'),
+])
+
+// 工具表来源的服务器：不点探针，详情里直接就有工具清单（这台机器的真实形状）
+const fromTools = renderHub({ 19: mcpView({ open: 'forma' }) })
+checks.push([
+  '工具表来源直接给清单',
+  fromTools.text.includes('eval') &&
+    fromTools.text.includes('tx') &&
+    fromTools.text.includes('4 个工具') &&
+    !fromTools.text.includes('展开工具'),
 ])
 
 // 两种"空"不能混：宿主没有 MCP 服务 vs 有服务但一台没配

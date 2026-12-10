@@ -1360,11 +1360,16 @@ window.__ModuleLoader__.load({
           )
         }
         const current = mcpServers.find((one) => one.name === view.open) ?? mcpServers[0]
+        const inline = Array.isArray(current.tools) ? current.tools : []
         const probe = view.probes[current.name]
         const probing = view.busy === current.name
         const needle = view.filter.trim().toLowerCase()
-        const tools = probe !== undefined && probe.ok === true && Array.isArray(probe.tools) ? probe.tools : []
+        // 工具表给的清单优先（它是"现在真能调什么"）；探针结果只在表里没有这台时兜底。
+        const tools =
+          inline.length > 0 ? inline : probe !== undefined && probe.ok === true && Array.isArray(probe.tools) ? probe.tools : []
         const shownTools = needle === '' ? tools : tools.filter((one) => one.toLowerCase().includes(needle))
+        const toolsCount =
+          tools.length > 0 || current.state === 'connected' ? String(current.toolCount ?? inline.length ?? tools.length) : ''
 
         const list = h(
           'div',
@@ -1404,7 +1409,7 @@ window.__ModuleLoader__.load({
             h('dt', null, t('mcpFieldState')),
             h('dd', null, subOf(current) || t('mcpNoValue')),
             h('dt', null, t('mcpFieldTools')),
-            h('dd', null, current.state === 'connected' ? String(current.toolCount ?? 0) : t('mcpNoValue')),
+            h('dd', null, toolsCount === '' ? t('mcpNoValue') : toolsCount),
             h('dt', null, t('mcpFieldSince')),
             h('dd', null, current.since === undefined || current.since === '' ? t('mcpNoValue') : current.since),
           ),
@@ -1414,49 +1419,52 @@ window.__ModuleLoader__.load({
             h(
               'div',
               { className: 'dsh-probe-head' },
-              h(
-                'button',
-                {
-                  type: 'button',
-                  className: 'dsh-btn',
-                  title: t('probeHint'),
-                  disabled: probing,
-                  onClick: () => void probeServer(current.name),
-                },
-                probing ? t('probeBusy') : t('probeTools'),
-              ),
-              probe === undefined ? null : probe.ok === true
-                ? h('span', { className: 'dsh-faint' }, t('probeCount', { n: String(tools.length), ms: String(probe.durationMs ?? 0) }))
+              // 工具表里有这台，就直接给清单（零代价）；表里没有，才值得起一次探针。
+              tools.length > 0
+                ? h('span', { className: 'dsh-faint' }, t('mcpSubConnected', { n: String(tools.length) }))
+                : h(
+                    'button',
+                    {
+                      type: 'button',
+                      className: 'dsh-btn',
+                      title: t('probeHint'),
+                      disabled: probing,
+                      onClick: () => void probeServer(current.name),
+                    },
+                    probing ? t('probeBusy') : t('probeTools'),
+                  ),
+              probe !== undefined && probe.ok === true
+                ? h('span', { className: 'dsh-faint' }, t('probeCount', { n: String(probe.tools?.length ?? 0), ms: String(probe.durationMs ?? 0) }))
                 : null,
               probe !== undefined && probe.cached === true ? h('span', { className: 'dsh-faint' }, t('probeCached')) : null,
+              probe !== undefined && probe.ok === true && probe.serverInfo !== undefined
+                ? h('span', { className: 'dsh-faint' }, t('probeInfo', { name: probe.serverInfo.name, version: probe.serverInfo.version }))
+                : null,
             ),
-            probe === undefined
+            probe !== undefined && probe.ok !== true
+              ? h('div', { className: 'dsh-note dsh-note-error' }, t('probeError', { error: probe.error ?? '' }))
+              : null,
+            tools.length === 0
               ? null
-              : probe.ok !== true
-                ? h('div', { className: 'dsh-note dsh-note-error' }, t('probeError', { error: probe.error ?? '' }))
-                : h(
+              : h(
+                  'div',
+                  { className: 'dsh-probe' },
+                  h('input', {
+                    className: 'dsh-input dsh-probe-filter',
+                    type: 'search',
+                    value: view.filter,
+                    placeholder: t('probeFilter'),
+                    'aria-label': t('probeFilter'),
+                    onChange: (event) => patchView({ filter: event.target.value }),
+                  }),
+                  h(
                     'div',
-                    { className: 'dsh-probe' },
-                    probe.serverInfo === undefined
-                      ? null
-                      : h('span', { className: 'dsh-faint' }, t('probeInfo', { name: probe.serverInfo.name, version: probe.serverInfo.version })),
-                    h('input', {
-                      className: 'dsh-input dsh-probe-filter',
-                      type: 'search',
-                      value: view.filter,
-                      placeholder: t('probeFilter'),
-                      'aria-label': t('probeFilter'),
-                      onChange: (event) => patchView({ filter: event.target.value }),
-                    }),
-                    tools.length === 0
-                      ? h('span', { className: 'dsh-faint' }, t('probeEmpty'))
-                      : h(
-                          'div',
-                          { className: 'dsh-chips' },
-                          ...shownTools.map((one) => h('span', { className: 'dsh-chip', key: one }, one)),
-                        ),
-                    probe.truncated === true ? h('span', { className: 'dsh-faint' }, t('probeTruncated', { n: '512' })) : null,
+                    { className: 'dsh-chips' },
+                    ...shownTools.map((one) => h('span', { className: 'dsh-chip', key: one }, one)),
                   ),
+                  shownTools.length === 0 ? h('span', { className: 'dsh-faint' }, t('probeEmpty')) : null,
+                  current.truncated === true ? h('span', { className: 'dsh-faint' }, t('probeTruncated', { n: '200' })) : null,
+                ),
           ),
         )
 

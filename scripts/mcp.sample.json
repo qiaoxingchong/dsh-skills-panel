@@ -4,40 +4,73 @@
   "at": "2026-12-10T01:02:03.000Z",
   "servers": [
     {
-      "name": "photocraft",
-      "configured": true,
-      "state": "connected",
-      "toolCount": 23,
-      "since": "2026-12-10T01:02:03.000Z"
-    },
-    {
       "name": "forma",
-      "configured": true,
+      "source": "tools",
       "state": "connected",
-      "toolCount": 8,
-      "since": "2026-12-10T01:02:03.000Z"
+      "toolCount": 4,
+      "tools": [
+        "eval",
+        "export",
+        "inspect",
+        "tx"
+      ],
+      "truncated": false
     },
     {
-      "name": "render",
-      "configured": true,
-      "state": "waiting-credentials"
-    },
-    {
-      "name": "filesystem",
-      "configured": true,
-      "state": "failed",
-      "reason": "load"
+      "name": "photocraft",
+      "source": "tools",
+      "state": "connected",
+      "toolCount": 3,
+      "tools": [
+        "command_run",
+        "doc_new",
+        "doc_save"
+      ],
+      "truncated": false
     },
     {
       "name": "windows",
+      "source": "tools",
+      "state": "connected",
+      "toolCount": 1,
+      "tools": [
+        "screenshot"
+      ],
+      "truncated": false
+    },
+    {
+      "name": "render",
+      "source": "manager",
       "configured": true,
-      "state": "disabled"
+      "state": "waiting-credentials",
+      "tools": [],
+      "truncated": false
+    },
+    {
+      "name": "filesystem",
+      "source": "manager",
+      "configured": true,
+      "state": "failed",
+      "reason": "load",
+      "tools": [],
+      "truncated": false
     },
     {
       "name": "scratch",
+      "source": "manager",
       "configured": false,
       "state": "reconnecting",
-      "attempt": 3
+      "attempt": 3,
+      "tools": [],
+      "truncated": false
+    },
+    {
+      "name": "legacy",
+      "source": "manager",
+      "configured": true,
+      "state": "disabled",
+      "tools": [],
+      "truncated": false
     }
   ]
 }

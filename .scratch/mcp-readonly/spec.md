@@ -45,14 +45,21 @@ Status: 定稿 2026-12-10（`/grill-me` 三轮）· 页面定名**能力库** ·
 ```json
 { "ok": true, "mcp": true, "at": "2026-12-10T01:02:03.000Z",
   "servers": [
-    { "name": "photocraft", "configured": true, "state": "connected",
-      "toolCount": 23, "since": "2026-12-10T01:02:03.000Z" }
+    { "name": "forma", "source": "tools", "state": "connected", "toolCount": 4,
+      "tools": ["eval", "export", "inspect", "tx"], "truncated": false },
+    { "name": "render", "source": "manager", "configured": true, "state": "waiting-credentials",
+      "tools": [], "truncated": false }
   ] }
 ```
 
+- **两路数据源**：主体是**工具表**（`ctx.tools.view()` 里 `mcp__<服务器>__<工具>` 的名字，谁挂的都算），细节来自 **`mcpManager.list()`**（状态、重连次数、失败原因）。
+- `source`: `tools`（只有工具表知道）/ `manager`（只有管理器知道，通常是没连上的）/ `both`
 - `state`: `connecting` | `connected` | `reconnecting` | `waiting-credentials` | `failed` | `disabled` | `unknown`
 - `failed` 带 `reason`（`load` | `cleanup`），`reconnecting` 带 `attempt`，`configured` 区分「配置登记」与「运行时注册」
-- 宿主拿不到 `mcpManager` → `{ "ok": true, "mcp": false, "servers": [] }`
+- `tools` 直接给出（上限 200 个，超出时 `truncated: true` + `toolNames` 总数）：已连接的服务器**不需要探针**
+- 两路都读不到（没有 `mcpManager` 且工具表里没有 mcp 工具）→ `{ "ok": true, "mcp": false, "servers": [] }`
+
+**数据源修正（第一次实机验证时发现）**：只读 `mcpManager.list()` 会得到空列表，于是一台服务器都没有的假象。原因是这台机器的三台 MCP 全是**裸 `dsh-mcp-client` 行**（`windows-mcp-bridge`、`photocraft-mcp`、`forma-mcp`），`mcp-manager` 只管它自己 `config.servers` 里挂的那些，自然看不见。所以改成「工具表为准、管理器补细节」。
 
 **接口修正（实现时发现）**：早先设计里的「传输 / 命令或 URL / env 变量名」三列**取消**。`list()` 与 `probe()` 都只给运行时视图（名字、状态、工具数、连接时间、serverInfo、工具名），传输与命令属于 `dsh-mcp-client` 行自己的配置——要拿就得解析 profile 的 `cordis.patch.yml`，那既脆弱（注释、`!!js` 标签、多层 patch 合并）又越界（读别人插件的配置）。收益是顺带消掉了凭据面：payload 里根本没有 `env` / `headers`。
 
@@ -82,20 +89,21 @@ MCP tab：右上角只有「刷新」
 - 排序：`failed` → `waiting-credentials` → `reconnecting` → `connecting` → `connected` → `disabled`；停用行整体压暗
 - 列表里只有一个颜色点，状态词与人话原因挂在行 `title` 上（悬停可读，读屏也拿得到）；详情里固定显示选中那台的状态词
 - 状态文案：已连接 / 连接中 / 重连中（第 N 次）/ 等凭据 / 失败 / 已停用，副行一句人话（如「引用的凭据在 `~/.dsh/.credentials.yaml` 里没有」）
-- 展开按钮提示：「会临时启动这台服务器连一次，用完关掉」
+- 已连接的服务器：详情里**直接列出工具**（来自工具表，零代价），不出现「展开工具」按钮
+- 没连上的（管理器知道、工具表里没有）：才出现「展开工具」，提示「会临时启动这台服务器连一次，用完关掉」
 - 进 MCP tab 拉一次，之后手动刷新；不轮询
 
 ## 降级三层
 
 1. 宿主**不硬注入** `mcpManager`（`inject` 保持 `['webServer']`），请求时 `ctx.get('mcpManager')` —— 硬注入会让旧宿主上整个插件激活失败，技能面板跟着死。
-2. 取不到 → `mcp: false`，MCP tab 一句话说明，技能 tab 照旧。
+2. 两路都取不到 → `mcp: false`，MCP tab 一句话说明，技能 tab 照旧。
 3. 路由不存在（更旧宿主）→ 404 落到同一句话。
 
 ## 验收
 
 1. 三台服务器各显示真实 `state` 与 `toolCount`，与 DSH 日志对得上
 2. 断开的写具体原因，不是「断开」两个字
-3. 展开能拿到工具名并本地过滤；超上限时写明「还有 N 个没列」
+3. 已连接的服务器不点任何按钮就能看到工具名并本地过滤；没连上的才用探针；超上限时写明「还有 N 个没列」
 4. 旧宿主上 MCP tab 说清楚、技能 tab 完全不受影响
 5. `npm run check` 覆盖 MCP 表渲染与降级；CI 不连真实 MCP（用桩）
 
